@@ -1,0 +1,1 @@
+<resources><style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">#ff0a5cff</item><item name="android:navigationBarColor">#ff000000</item><item name="android:windowBackground">@color/fondo</item></style><color name="fondo">#ffffffff</color></resources>
