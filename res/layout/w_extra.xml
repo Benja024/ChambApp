@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/todo" android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:id="@+id/fondo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_fondo" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+<FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:id="@+id/menos">
+<ImageView android:id="@+id/menos_fondo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_boton" android:scaleType="fitXY" android:importantForAccessibility="no"/><TextView android:id="@+id/menos_texto" android:layout_width="match_parent" android:layout_height="match_parent" android:textSize="22sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:gravity="center" android:textStyle="bold" android:paddingStart="4dp" android:paddingEnd="4dp"/>
+</FrameLayout><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:id="@+id/centro" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+<TextView android:id="@+id/monto" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" android:gravity="center" android:textStyle="bold"/><TextView android:id="@+id/estado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:gravity="center"/>
+</LinearLayout><FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:id="@+id/mas">
+<ImageView android:id="@+id/mas_fondo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_boton" android:scaleType="fitXY" android:importantForAccessibility="no"/><TextView android:id="@+id/mas_texto" android:layout_width="match_parent" android:layout_height="match_parent" android:textSize="22sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:gravity="center" android:textStyle="bold" android:paddingStart="4dp" android:paddingEnd="4dp"/>
+</FrameLayout>
+</LinearLayout>
+</FrameLayout>

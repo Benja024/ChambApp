@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/todo" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/fondo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_fondo" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="10dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+      <TextView android:id="@+id/titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+      <TextView android:id="@+id/monto" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textStyle="bold"/>
+      <TextView android:id="@+id/estado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/boton" android:layout_width="88dp" android:layout_height="40dp" android:layout_marginTop="0dp" android:layout_marginStart="8dp">
+      <ImageView android:id="@+id/boton_fondo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_boton" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+      <TextView android:id="@+id/boton_texto" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingStart="6dp" android:paddingEnd="6dp" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+    </FrameLayout>
+  </LinearLayout>
+</FrameLayout>

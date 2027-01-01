@@ -1,0 +1,121 @@
+package cl.misdias.app;
+
+import java.text.NumberFormat;
+import java.util.*;
+import org.json.*;
+
+/** Mismos cálculos que assets/index.html, para el widget. Solo lee y cambia los días de "Yo". */
+final class Datos {
+  private static final String[][] T = {
+    {"Debes recibir este mes", "You should receive this month", "Você deve receber este mês", "À recevoir ce mois-ci"},
+    {"Hoy: asistencia sin confirmar", "Today: not confirmed", "Hoje: presença não confirmada", "Aujourd'hui : non confirmé"},
+    {"Confirmar asistencia", "Confirm attendance", "Confirmar presença", "Confirmer la présence"},
+    {"Marcar salida", "Clock out", "Marcar saída", "Noter le départ"},
+    {"Hoy: entrada ", "Today: started ", "Hoje: entrada ", "Aujourd'hui : arrivée "},
+    {"Hoy: ", "Today: ", "Hoje: ", "Aujourd'hui : "},
+    {"falté", "absent", "faltei", "absent"},
+    {"día libre", "day off", "folga", "repos"},
+    {"Abre ChambApp para configurar tu pago", "Open ChambApp to set up your pay", "Abra o ChambApp para configurar seu pagamento", "Ouvrez ChambApp pour configurer votre paie"},
+    {"Abrir ChambApp", "Open ChambApp", "Abrir ChambApp", "Ouvrir ChambApp"},
+    {"Abre ChambApp para anotar la salida", "Open ChambApp to log your end time", "Abra o ChambApp para anotar a saída", "Ouvrez ChambApp pour noter le départ"},
+    {"Confirmar", "Confirm", "Confirmar", "Confirmer"},
+    {"Salida", "Clock out", "Saída", "Départ"},
+    {"Abrir", "Open", "Abrir", "Ouvrir"},
+    {"Debes recibir esta semana", "You should receive this week", "Você deve receber esta semana", "À recevoir cette semaine"},
+    {"Semana pagada", "Week paid", "Semana paga", "Semaine payée"},
+    {"horas extra hoy", "overtime today", "horas extras hoje", "heures sup. aujourd'hui"},
+    {"Hoy", "Today", "Hoje", "Aujourd'hui"},
+    {"Semana", "Week", "Semana", "Semaine"},
+    {"Mes", "Month", "Mês", "Mois"},
+    {"Año", "Year", "Ano", "Année"},
+    {"LMMJVSD", "MTWTFSS", "STQQSSD", "LMMJVSD"},
+    {"Asistencia lista", "Attendance done", "Presença anotada", "Présence notée"}};
+  private static final Locale[] LOC = {new Locale("es", "CL"), Locale.US, new Locale("pt", "BR"), Locale.FRANCE};
+
+  final JSONObject o;
+  private final int l;
+
+  Datos(String s) throws JSONException {
+    o = new JSONObject(s.isEmpty() ? "{}" : s);
+    JSONObject i = o.optJSONObject("idioma");
+    l = Math.max(0, Arrays.asList("es", "en", "pt", "fr").indexOf(i == null ? "es" : i.optString("l")));
+  }
+
+  String t(int i) { return T[i][l]; }
+  String plata(double n) { return "$" + NumberFormat.getIntegerInstance(LOC[l]).format(Math.round(n)); }
+  JSONObject dia(String d) { return o.optJSONObject(d); }
+  boolean lista() { return o.optJSONObject("config") != null; }
+
+  static String fecha(Calendar c) { return String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)); }
+  static String hora(Calendar c) { return String.format(Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)); }
+  static int min(String h) { return Integer.parseInt(h.substring(0, 2)) * 60 + Integer.parseInt(h.substring(3, 5)); }
+  static int tramo(String a, String b) { int m = min(b) - min(a); return m <= 0 ? m + 1440 : m; }
+
+  static double total(JSONObject d) throws JSONException {
+    if (d == null || !"t".equals(d.optString("st"))) return 0;
+    String s = d.optString("out");
+    double jor = d.getDouble("jor"), w = s.isEmpty() ? 0 : Math.max(0, tramo(d.getString("in"), s) - d.getDouble("br")), x = Math.max(0, w - jor);
+    double base = "dia".equals(d.getString("mode")) ? d.getDouble("pay") : (w - x) / 60 * d.getDouble("pay");
+    return base + x / 60 * d.getDouble("xr");
+  }
+
+  double mes(String m) throws JSONException {
+    double t = 0;
+    for (Iterator<String> i = o.keys(); i.hasNext();) {
+      String k = i.next();
+      if (k.startsWith(m) && k.matches("\\d{4}-\\d\\d-\\d\\d")) t += total(dia(k));
+    }
+    return t;
+  }
+
+  static Calendar cal(String d) { return new GregorianCalendar(Integer.parseInt(d.substring(0, 4)), Integer.parseInt(d.substring(5, 7)) - 1, Integer.parseInt(d.substring(8))); }
+  static String mas(String d, int n) { Calendar c = cal(d); c.add(Calendar.DAY_OF_MONTH, n); return fecha(c); }
+  /** 0 domingo ... 6 sábado, como en JavaScript. */
+  static int sem(String d) { return cal(d).get(Calendar.DAY_OF_WEEK) - 1; }
+
+  /** Primer día de la semana de pago que contiene a d. */
+  String inicio(String d) {
+    JSONObject c = o.optJSONObject("config");
+    return mas(d, -((sem(d) - (c == null ? 1 : c.optInt("ws", 1)) + 7) % 7));
+  }
+  double semana(String s0) throws JSONException { double t = 0; for (int i = 0; i < 7; i++) t += total(dia(mas(s0, i))); return t; }
+  boolean pagada(String s0) throws JSONException { JSONObject g = o.optJSONObject("g-" + s0); return g != null && semana(s0) <= g.optDouble("m", 0); }
+  String letra(String d) { int i = (sem(d) + 6) % 7; return t(21).substring(i, i + 1); }
+  String corta(String d) { return new java.text.SimpleDateFormat("d MMM", LOC[l]).format(cal(d).getTime()); }
+  String nombreMes(String d) { String m = new java.text.SimpleDateFormat("LLLL", LOC[l]).format(cal(d).getTime()); return m.substring(0, 1).toUpperCase(LOC[l]) + m.substring(1); }
+
+  static long extra(JSONObject d) throws JSONException {
+    if (d == null || !"t".equals(d.optString("st")) || d.optString("out").isEmpty()) return 0;
+    return Math.round(Math.max(0, Math.max(0, tramo(d.getString("in"), d.getString("out")) - d.getDouble("br")) - d.getDouble("jor")));
+  }
+  static String hm(long m) { long h = m / 60, r = m % 60; return h > 0 && r > 0 ? h + " h " + r + " min" : h > 0 || m == 0 ? h + " h" : r + " min"; }
+
+  /** Suma o quita media hora extra moviendo la hora de salida. */
+  boolean paso(String f, int n) throws JSONException {
+    JSONObject d = dia(f);
+    if (d == null || !"t".equals(d.optString("st"))) return false;
+    long x = extra(d), v = n > 0 ? (x / 30 + 1) * 30 : Math.max(0, ((x + 29) / 30 - 1) * 30), jor = Math.round(d.getDouble("jor")), br = Math.round(d.getDouble("br"));
+    if (n < 0 && x == 0 || jor + br + v >= 1440) return false;
+    long m = (min(d.getString("in")) + jor + br + v) % 1440;
+    d.put("out", String.format(Locale.US, "%02d:%02d", m / 60, m % 60));
+    return true;
+  }
+
+  boolean confirmar(String d) throws JSONException {
+    JSONObject c = o.optJSONObject("config");
+    if (c == null || o.has(d)) return false;
+    double jor = Math.max(0, tramo(c.getString("in"), c.getString("out")) - c.getDouble("br")), pay = c.getDouble("pay"), x = c.getDouble("x");
+    double xr = "fix".equals(c.getString("xm")) ? x : ("hora".equals(c.getString("mode")) ? pay : jor > 0 ? pay / (jor / 60) : 0) * (1 + x / 100);
+    o.put(d, new JSONObject().put("st", "t").put("in", c.getString("in")).put("out", "").put("br", c.get("br")).put("mode", c.getString("mode"))
+      .put("pay", c.get("pay")).put("xr", Math.round(xr)).put("jor", Math.round(jor)).put("note", ""));
+    return true;
+  }
+
+  /** false si la hora no es posterior a la entrada: eso se anota en la app. */
+  boolean salida(String d, String h) throws JSONException {
+    JSONObject v = dia(d);
+    if (v == null || !"t".equals(v.optString("st")) || !v.optString("out").isEmpty() || h.compareTo(v.getString("in")) <= 0) return false;
+    v.put("out", h);
+    return true;
+  }
+}

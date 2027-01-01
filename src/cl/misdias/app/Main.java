@@ -5,14 +5,13 @@ import android.content.*;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.AtomicFile;
 import android.view.View;
 import android.webkit.*;
 import java.io.*;
 import org.json.JSONObject;
 
 public class Main extends Activity {
-  private static final int GUARDAR = 1, ABRIR = 2, MAX = 20 * 1024 * 1024;
+  private static final int GUARDAR = 1, ABRIR = 2;
   private WebView web;
   private String pendiente;
 
@@ -23,7 +22,7 @@ public class Main extends Activity {
     web.getSettings().setAllowFileAccess(false);
     web.getSettings().setTextZoom(100);
     web.setBackgroundColor(0);
-    SharedPreferences p = getPreferences(MODE_PRIVATE);
+    SharedPreferences p = getSharedPreferences("Main", MODE_PRIVATE);
     if (p.contains("barra")) pintar(p.getInt("barra", 0), p.getInt("fondo", 0), p.getBoolean("clara", false));
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; }
@@ -39,6 +38,9 @@ public class Main extends Activity {
     });
   }
 
+  // El widget pudo anotar algo mientras la app estaba en segundo plano
+  @Override protected void onResume() { super.onResume(); web.evaluateJavascript("window.recargar&&recargar()", null); }
+
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
   private void pintar(int barra, int fondo, boolean clara) {
@@ -48,16 +50,6 @@ public class Main extends Activity {
   }
 
   private void js(String f, String t) { web.evaluateJavascript(f + "(" + JSONObject.quote(t) + ")", null); }
-
-  private static String todo(InputStream in) throws IOException {
-    try {
-      ByteArrayOutputStream o = new ByteArrayOutputStream();
-      byte[] b = new byte[8192];
-      int n;
-      while ((n = in.read(b)) > 0) { o.write(b, 0, n); if (o.size() > MAX) throw new IOException("grande"); }
-      return o.toString("UTF-8");
-    } finally { in.close(); }
-  }
 
   @Override protected void onActivityResult(int q, int r, Intent i) {
     if (r != RESULT_OK || i == null || i.getData() == null) return;
@@ -69,7 +61,7 @@ public class Main extends Activity {
         try { o.write(pendiente.getBytes("UTF-8")); } finally { o.close(); }
         js("aviso", "Copia guardada");
       } else if (q == ABRIR) {
-        js("recibir", todo(getContentResolver().openInputStream(u)));
+        js("recibir", Archivo.todo(getContentResolver().openInputStream(u)));
       }
     } catch (Exception e) {
       js("aviso", q == GUARDAR ? "No se pudo guardar la copia" : "No se pudo abrir el archivo");
@@ -86,33 +78,21 @@ public class Main extends Activity {
   }
 
   class Disco {
-    private final AtomicFile f = new AtomicFile(new File(getFilesDir(), "datos.json"));
+    @JavascriptInterface public String leer() throws IOException { return Archivo.leer(Main.this); }
 
-    @JavascriptInterface public synchronized String leer() throws IOException {
-      InputStream in;
-      try { in = f.openRead(); } catch (FileNotFoundException e) { return ""; }
-      return todo(in);
+    @JavascriptInterface public boolean guardar(String t) {
+      boolean ok = Archivo.guardar(Main.this, t);
+      if (ok) Widget.refrescar(Main.this);
+      return ok;
     }
 
-    @JavascriptInterface public synchronized boolean guardar(String t) {
-      FileOutputStream o = null;
-      try {
-        o = f.startWrite();
-        o.write(t.getBytes("UTF-8"));
-        f.finishWrite(o);
-        return true;
-      } catch (IOException e) {
-        if (o != null) f.failWrite(o);
-        return false;
-      }
-    }
-
-    @JavascriptInterface public void barra(final String barra, final String fondo, final boolean clara) {
+    @JavascriptInterface public void barra(final String barra, final String fondo, final boolean clara, final String acento) {
       runOnUiThread(new Runnable() {
         @Override public void run() {
           int b = Color.parseColor(barra), f = Color.parseColor(fondo);
           pintar(b, f, clara);
-          getPreferences(MODE_PRIVATE).edit().putInt("barra", b).putInt("fondo", f).putBoolean("clara", clara).apply();
+          getSharedPreferences("Main", MODE_PRIVATE).edit().putInt("barra", b).putInt("fondo", f).putBoolean("clara", clara).putInt("acento", Color.parseColor(acento)).apply();
+          Widget.refrescar(Main.this);
         }
       });
     }
