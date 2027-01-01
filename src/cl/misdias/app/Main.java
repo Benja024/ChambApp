@@ -8,12 +8,14 @@ import android.os.Bundle;
 import android.view.View;
 import android.webkit.*;
 import java.io.*;
-import org.json.JSONObject;
+import java.util.*;
+import org.json.*;
 
 public class Main extends Activity {
-  private static final int GUARDAR = 1, ABRIR = 2;
+  private static final int GUARDAR = 1, ABRIR = 2, FOTOS = 3;
   private WebView web;
   private String pendiente;
+  private ValueCallback<Uri[]> elegidas;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -26,6 +28,15 @@ public class Main extends Activity {
     if (p.contains("barra")) pintar(p.getInt("barra", 0), p.getInt("fondo", 0), p.getBoolean("clara", false));
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; }
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (elegidas != null) elegidas.onReceiveValue(null);
+        elegidas = cb;
+        try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), FOTOS); }
+        catch (ActivityNotFoundException e) { entregar(null); js("aviso", "Tu celular no tiene una app de archivos"); }
+        return true;
+      }
     });
     web.addJavascriptInterface(new Disco(), "Disco");
     setContentView(web);
@@ -51,21 +62,38 @@ public class Main extends Activity {
 
   private void js(String f, String t) { web.evaluateJavascript(f + "(" + JSONObject.quote(t) + ")", null); }
 
-  @Override protected void onActivityResult(int q, int r, Intent i) {
+  @Override protected void onActivityResult(final int q, int r, Intent i) {
+    if (q == FOTOS) { entregar(r == RESULT_OK ? i : null); return; }
     if (r != RESULT_OK || i == null || i.getData() == null) return;
-    Uri u = i.getData();
-    try {
-      if (q == GUARDAR) {
-        if (pendiente == null) throw new IOException("vacio");
-        OutputStream o = getContentResolver().openOutputStream(u, "w");
-        try { o.write(pendiente.getBytes("UTF-8")); } finally { o.close(); }
-        js("aviso", "Copia guardada");
-      } else if (q == ABRIR) {
-        js("recibir", Archivo.todo(getContentResolver().openInputStream(u)));
+    final Uri u = i.getData();
+    final String datos = pendiente;
+    // Con muchas fotos puede tardar: se hace fuera del hilo de la pantalla
+    new Thread() {
+      @Override public void run() {
+        String f = "aviso", t;
+        try {
+          if (q == GUARDAR) {
+            if (datos == null) throw new IOException("vacio");
+            Fotos.exportar(Main.this, datos, getContentResolver().openOutputStream(u, "w"));
+            t = "Copia guardada";
+          } else { t = Fotos.importar(Main.this, getContentResolver().openInputStream(u)); f = "recibir"; }
+        } catch (Exception e) { f = "aviso"; t = q == GUARDAR ? "No se pudo guardar la copia" : "No se pudo abrir el archivo"; }
+        final String ff = f, tt = t;
+        runOnUiThread(new Runnable() { @Override public void run() { if (!isDestroyed()) js(ff, tt); } });
       }
-    } catch (Exception e) {
-      js("aviso", q == GUARDAR ? "No se pudo guardar la copia" : "No se pudo abrir el archivo");
-    }
+    }.start();
+  }
+
+  /** Devuelve a la página las fotos elegidas (o nada, si se canceló). */
+  private void entregar(Intent i) {
+    if (elegidas == null) return;
+    Uri[] l = null;
+    if (i != null && i.getClipData() != null) {
+      l = new Uri[i.getClipData().getItemCount()];
+      for (int k = 0; k < l.length; k++) l[k] = i.getClipData().getItemAt(k).getUri();
+    } else if (i != null && i.getData() != null) l = new Uri[] {i.getData()};
+    elegidas.onReceiveValue(l);
+    elegidas = null;
   }
 
   private void abrir(final Intent i, final int q) {
@@ -84,6 +112,17 @@ public class Main extends Activity {
       boolean ok = Archivo.guardar(Main.this, t);
       if (ok) Widget.refrescar(Main.this);
       return ok;
+    }
+
+    @JavascriptInterface public boolean foto(String id, String b64) { return Fotos.guardar(Main.this, id, b64); }
+    @JavascriptInterface public String leerFoto(String id) { return Fotos.leer(Main.this, id); }
+    @JavascriptInterface public void limpiarFotos(String usadas) {
+      try {
+        JSONArray l = new JSONArray(usadas);
+        Set<String> s = new HashSet<String>();
+        for (int i = 0; i < l.length(); i++) s.add(l.getString(i));
+        Fotos.limpiar(Main.this, s);
+      } catch (JSONException e) { /* no se borra nada */ }
     }
 
     @JavascriptInterface public void barra(final String barra, final String fondo, final boolean clara, final String acento) {
@@ -107,7 +146,7 @@ public class Main extends Activity {
 
     @JavascriptInterface public void exportar(String nombre, String t) {
       pendiente = t;
-      abrir(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, nombre), GUARDAR);
+      abrir(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, nombre), GUARDAR);
     }
 
     @JavascriptInterface public void importar() {

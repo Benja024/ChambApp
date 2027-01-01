@@ -4,7 +4,7 @@ import java.text.NumberFormat;
 import java.util.*;
 import org.json.*;
 
-/** Mismos cálculos que assets/index.html, para el widget. Solo lee y cambia los días de "Yo". */
+/** Mismos cálculos que assets/index.html, para los widgets. Usa los días de "Yo" en el primer lugar donde exista. */
 final class Datos {
   private static final String[][] T = {
     {"Debes recibir este mes", "You should receive this month", "Você deve receber este mês", "À recevoir ce mois-ci"},
@@ -29,22 +29,34 @@ final class Datos {
     {"Mes", "Month", "Mês", "Mois"},
     {"Año", "Year", "Ano", "Année"},
     {"LMMJVSD", "MTWTFSS", "STQQSSD", "LMMJVSD"},
-    {"Asistencia lista", "Attendance done", "Presença anotada", "Présence notée"}};
+    {"Asistencia lista", "Attendance done", "Presença anotada", "Présence notée"},
+    {"Semana pendiente de pago", "Week awaiting payment", "Semana com pagamento pendente", "Semaine en attente de paiement"}};
   private static final Locale[] LOC = {new Locale("es", "CL"), Locale.US, new Locale("pt", "BR"), Locale.FRANCE};
 
   final JSONObject o;
   private final int l;
+  /** Comienzo de las claves de la persona que muestran los widgets ("" o "pabc_"). */
+  final String pre;
 
   Datos(String s) throws JSONException {
     o = new JSONObject(s.isEmpty() ? "{}" : s);
     JSONObject i = o.optJSONObject("idioma");
+    pre = prefijo(o);
     l = Math.max(0, Arrays.asList("es", "en", "pt", "fr").indexOf(i == null ? "es" : i.optString("l")));
+  }
+
+  private static String prefijo(JSONObject o) {
+    JSONObject yo = o.optJSONObject("yo"), g = o.optJSONObject("people");
+    JSONArray p = g == null ? null : g.optJSONArray("list");
+    if (yo == null || !yo.optBoolean("off") || p == null || p.length() == 0) return "";
+    for (int i = 0; i < p.length(); i++) if (p.optJSONObject(i) != null && p.optJSONObject(i).optBoolean("me")) return p.optJSONObject(i).optString("id") + "_";
+    return p.optJSONObject(0) == null ? "" : p.optJSONObject(0).optString("id") + "_";
   }
 
   String t(int i) { return T[i][l]; }
   String plata(double n) { return "$" + NumberFormat.getIntegerInstance(LOC[l]).format(Math.round(n)); }
-  JSONObject dia(String d) { return o.optJSONObject(d); }
-  boolean lista() { return o.optJSONObject("config") != null; }
+  JSONObject dia(String d) { return o.optJSONObject(pre + d); }
+  boolean lista() { return o.optJSONObject(pre + "config") != null; }
 
   static String fecha(Calendar c) { return String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)); }
   static String hora(Calendar c) { return String.format(Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)); }
@@ -59,11 +71,14 @@ final class Datos {
     return base + x / 60 * d.getDouble("xr");
   }
 
+  /** Lo que ese día suma a lo que debes recibir: nada si te lo pagaron aparte. */
+  static double porRecibir(JSONObject d) throws JSONException { return d != null && d.optBoolean("pa") ? 0 : total(d); }
+
   double mes(String m) throws JSONException {
     double t = 0;
     for (Iterator<String> i = o.keys(); i.hasNext();) {
       String k = i.next();
-      if (k.startsWith(m) && k.matches("\\d{4}-\\d\\d-\\d\\d")) t += total(dia(k));
+      if (k.startsWith(pre + m) && k.substring(pre.length()).matches("\\d{4}-\\d\\d-\\d\\d")) t += porRecibir(o.optJSONObject(k));
     }
     return t;
   }
@@ -75,11 +90,12 @@ final class Datos {
 
   /** Primer día de la semana de pago que contiene a d. */
   String inicio(String d) {
-    JSONObject c = o.optJSONObject("config");
+    JSONObject c = o.optJSONObject(pre + "config");
     return mas(d, -((sem(d) - (c == null ? 1 : c.optInt("ws", 1)) + 7) % 7));
   }
-  double semana(String s0) throws JSONException { double t = 0; for (int i = 0; i < 7; i++) t += total(dia(mas(s0, i))); return t; }
-  boolean pagada(String s0) throws JSONException { JSONObject g = o.optJSONObject("g-" + s0); return g != null && semana(s0) <= g.optDouble("m", 0); }
+  double semana(String s0) throws JSONException { double t = 0; for (int i = 0; i < 7; i++) t += porRecibir(dia(mas(s0, i))); return t; }
+  boolean pagada(String s0) throws JSONException { JSONObject g = o.optJSONObject(pre + "g-" + s0); return g != null && g.has("m") && semana(s0) <= g.optDouble("m", 0); }
+  boolean pendiente(String s0) { JSONObject g = o.optJSONObject(pre + "g-" + s0); return g != null && g.optBoolean("p"); }
   String letra(String d) { int i = (sem(d) + 6) % 7; return t(21).substring(i, i + 1); }
   String corta(String d) { return new java.text.SimpleDateFormat("d MMM", LOC[l]).format(cal(d).getTime()); }
   String nombreMes(String d) { String m = new java.text.SimpleDateFormat("LLLL", LOC[l]).format(cal(d).getTime()); return m.substring(0, 1).toUpperCase(LOC[l]) + m.substring(1); }
@@ -102,11 +118,11 @@ final class Datos {
   }
 
   boolean confirmar(String d) throws JSONException {
-    JSONObject c = o.optJSONObject("config");
-    if (c == null || o.has(d)) return false;
+    JSONObject c = o.optJSONObject(pre + "config");
+    if (c == null || o.has(pre + d)) return false;
     double jor = Math.max(0, tramo(c.getString("in"), c.getString("out")) - c.getDouble("br")), pay = c.getDouble("pay"), x = c.getDouble("x");
     double xr = "fix".equals(c.getString("xm")) ? x : ("hora".equals(c.getString("mode")) ? pay : jor > 0 ? pay / (jor / 60) : 0) * (1 + x / 100);
-    o.put(d, new JSONObject().put("st", "t").put("in", c.getString("in")).put("out", "").put("br", c.get("br")).put("mode", c.getString("mode"))
+    o.put(pre + d, new JSONObject().put("st", "t").put("in", c.getString("in")).put("out", "").put("br", c.get("br")).put("mode", c.getString("mode"))
       .put("pay", c.get("pay")).put("xr", Math.round(xr)).put("jor", Math.round(jor)).put("note", ""));
     return true;
   }

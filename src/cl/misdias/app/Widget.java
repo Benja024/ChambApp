@@ -22,7 +22,7 @@ public class Widget extends AppWidgetProvider {
   private static final Class<?>[] TIPOS = {Widget.class, Semana.class, Boton.class, Extra.class, Resumen.class, Calendario.class};
 
   private static final String P = "cl.misdias.app.", OK = P + "OK", SALIDA = P + "SALIDA", DIA = P + "DIA", MAS = P + "MAS", MENOS = P + "MENOS";
-  private static final int OSCURO = 0xff10131a, BLANCO = 0xffffffff;
+  private static final int OSCURO = 0xff10131a, BLANCO = 0xffffffff, VERDE = 0xff37c871;
 
   @Override public void onReceive(Context c, Intent i) {
     String a = i.getAction();
@@ -174,7 +174,7 @@ public class Widget extends AppWidgetProvider {
     RemoteViews semana() throws Exception {
       base(R.layout.w_semana);
       String s = d.inicio(hoy);
-      txt(R.id.titulo, d.t(d.pagada(s) ? 15 : 14)); txt(R.id.monto, d.plata(d.semana(s))); txt(R.id.estado, d.corta(s) + " – " + d.corta(Datos.mas(s, 6)));
+      txt(R.id.titulo, d.t(d.pagada(s) ? 15 : d.pendiente(s) ? 23 : 14)); txt(R.id.monto, d.plata(d.semana(s))); txt(R.id.estado, d.corta(s) + " – " + d.corta(Datos.mas(s, 6)));
       v.removeAllViews(R.id.dias);
       for (int i = 0; i < 7; i++) v.addView(R.id.dias, celda(Datos.mas(s, i), true));
       return v;
@@ -200,7 +200,7 @@ public class Widget extends AppWidgetProvider {
       return v;
     }
 
-    /** Un día: relleno si se trabajó, color destacado si hubo horas extra, tachado si se faltó, con borde si es hoy. */
+    /** Un día: relleno si se trabajó, verde si se pagó aparte, color destacado si hubo horas extra, tachado si se faltó, con borde si es hoy. */
     RemoteViews celda(String x, boolean letra) throws Exception {
       RemoteViews e = new RemoteViews(c.getPackageName(), letra ? R.layout.w_dia : R.layout.w_celda);
       if (x == null) { e.setViewVisibility(R.id.punto, View.INVISIBLE); return e; }
@@ -208,7 +208,7 @@ public class Widget extends AppWidgetProvider {
       boolean t = h != null && "t".equals(h.optString("st")), ex = Datos.extra(h) > 0;
       SpannableString n = new SpannableString(String.valueOf(Integer.parseInt(x.substring(8))));
       if (h != null && "f".equals(h.optString("st"))) n.setSpan(new StrikethroughSpan(), 0, n.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-      int col = ex ? acento : claro;
+      int col = t && h.optBoolean("pa") ? VERDE : ex ? acento : claro;
       double luz = .299 * Color.red(col) + .587 * Color.green(col) + .114 * Color.blue(col);
       e.setInt(R.id.celda_fondo, "setColorFilter", col);
       e.setInt(R.id.celda_fondo, "setImageAlpha", t ? 255 : 45);
