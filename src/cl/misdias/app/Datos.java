@@ -30,7 +30,9 @@ final class Datos {
     {"Año", "Year", "Ano", "Année"},
     {"LMMJVSD", "MTWTFSS", "STQQSSD", "LMMJVSD"},
     {"Asistencia lista", "Attendance done", "Presença anotada", "Présence notée"},
-    {"Semana pendiente de pago", "Week awaiting payment", "Semana com pagamento pendente", "Semaine en attente de paiement"}};
+    {"Semana pendiente de pago", "Week awaiting payment", "Semana com pagamento pendente", "Semaine en attente de paiement"},
+    {"Mes pagado", "Month paid", "Mês pago", "Mois payé"},
+    {"Mes pendiente de pago", "Month awaiting payment", "Mês com pagamento pendente", "Mois en attente de paiement"}};
   private static final Locale[] LOC = {new Locale("es", "CL"), Locale.US, new Locale("pt", "BR"), Locale.FRANCE};
 
   final JSONObject o;
@@ -74,13 +76,36 @@ final class Datos {
   /** Lo que ese día suma a lo que debes recibir: nada si te lo pagaron aparte. */
   static double porRecibir(JSONObject d) throws JSONException { return d != null && d.optBoolean("pa") ? 0 : total(d); }
 
-  double mes(String m) throws JSONException {
+  double suma(String a, String b) throws JSONException {
     double t = 0;
     for (Iterator<String> i = o.keys(); i.hasNext();) {
       String k = i.next();
-      if (k.startsWith(pre + m) && k.substring(pre.length()).matches("\\d{4}-\\d\\d-\\d\\d")) t += porRecibir(o.optJSONObject(k));
+      if (!k.startsWith(pre)) continue;
+      String d = k.substring(pre.length());
+      if (d.matches("\\d{4}-\\d\\d-\\d\\d") && d.compareTo(a) >= 0 && d.compareTo(b) <= 0) t += porRecibir(o.optJSONObject(k));
     }
     return t;
+  }
+
+  // Mes de pago, igual que per() y rango() en index.html
+  private int ms() { JSONObject c = o.optJSONObject(pre + "config"); return c == null ? 1 : Math.max(1, Math.min(28, c.optInt("ms", 1))); }
+  static String mesMas(String k, int n) { Calendar c = cal(k + "-01"); c.add(Calendar.MONTH, n); return fecha(c).substring(0, 7); }
+  String mesDe(String d) {
+    String k = d.substring(0, 7);
+    int i = ms(), x = Integer.parseInt(d.substring(8));
+    return i > 15 ? (x >= i ? mesMas(k, 1) : k) : x >= i ? k : mesMas(k, -1);
+  }
+  String[] rango(String k) {
+    int i = ms();
+    String a = i > 15 ? mesMas(k, -1) : k, dd = String.format(Locale.US, "-%02d", i);
+    return new String[] {a + dd, mas(mesMas(a, 1) + dd, -1)};
+  }
+  double mes(String k) throws JSONException { String[] r = rango(k); return suma(r[0], r[1]); }
+  double anio(String y) throws JSONException { return suma(rango(y + "-01")[0], rango(y + "-12")[1]); }
+  /** Título del mes: por recibir, pagado o pendiente. */
+  int tituloMes(String k) throws JSONException {
+    JSONObject g = o.optJSONObject(pre + "gm-" + k);
+    return g == null ? 0 : g.optBoolean("p") ? 25 : g.has("m") && mes(k) <= g.optDouble("m", 0) ? 24 : 0;
   }
 
   static Calendar cal(String d) { return new GregorianCalendar(Integer.parseInt(d.substring(0, 4)), Integer.parseInt(d.substring(5, 7)) - 1, Integer.parseInt(d.substring(8))); }

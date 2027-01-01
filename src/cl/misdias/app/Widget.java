@@ -131,7 +131,8 @@ public class Widget extends AppWidgetProvider {
     RemoteViews mes(boolean bajo) throws Exception {
       base(bajo ? R.layout.widget_bajo : R.layout.widget);
       int f = falta();
-      txt(R.id.titulo, d.t(0)); txt(R.id.monto, d.plata(d.mes(hoy.substring(0, 7)))); txt(R.id.estado, estado());
+      String k = d.mesDe(hoy);
+      txt(R.id.titulo, d.t(d.tituloMes(k))); txt(R.id.monto, d.plata(d.mes(k))); txt(R.id.estado, estado());
       relleno(R.id.boton_fondo, R.id.boton_texto, f == 0 ? "" : d.t(f == 1 ? (bajo ? 11 : 2) : bajo ? 12 : 3));
       v.setViewVisibility(R.id.boton, f == 0 ? View.GONE : View.VISIBLE);
       v.setOnClickPendingIntent(R.id.boton, toque(f));
@@ -166,7 +167,7 @@ public class Widget extends AppWidgetProvider {
     RemoteViews resumen() throws Exception {
       base(R.layout.w_resumen);
       int[] r = {R.id.r0, R.id.r1, R.id.r2, R.id.r3}, n = {R.id.n0, R.id.n1, R.id.n2, R.id.n3};
-      double[] m = {Datos.total(d.dia(hoy)), d.semana(d.inicio(hoy)), d.mes(hoy.substring(0, 7)), d.mes(hoy.substring(0, 5))};
+      double[] m = {Datos.total(d.dia(hoy)), d.semana(d.inicio(hoy)), d.mes(d.mesDe(hoy)), d.anio(d.mesDe(hoy).substring(0, 4))};
       for (int i = 0; i < 4; i++) { txt(r[i], d.t(17 + i)); txt(n[i], d.plata(m[i])); }
       return v;
     }
@@ -182,8 +183,8 @@ public class Widget extends AppWidgetProvider {
 
     RemoteViews calendario() throws Exception {
       base(R.layout.w_mes);
-      String m = hoy.substring(0, 7), s = d.inicio(m + "-01");
-      txt(R.id.titulo, d.nombreMes(hoy)); txt(R.id.monto, d.plata(d.mes(m)));
+      String m = d.mesDe(hoy), g[] = d.rango(m), s = d.inicio(g[0]);
+      txt(R.id.titulo, d.nombreMes(m + "-01")); txt(R.id.monto, d.plata(d.mes(m)));
       int[] f = {R.id.f0, R.id.f1, R.id.f2, R.id.f3, R.id.f4, R.id.f5};
       v.removeAllViews(R.id.letras);
       for (int i = 0; i < 7; i++) {
@@ -193,9 +194,9 @@ public class Widget extends AppWidgetProvider {
       }
       for (int k = 0; k < 6; k++) {
         v.removeAllViews(f[k]);
-        boolean hay = Datos.mas(s, k * 7).compareTo(m + "-32") < 0;
+        boolean hay = Datos.mas(s, k * 7).compareTo(g[1]) <= 0;
         v.setViewVisibility(f[k], hay ? View.VISIBLE : View.GONE);
-        for (int i = 0; hay && i < 7; i++) { String x = Datos.mas(s, k * 7 + i); v.addView(f[k], celda(x.startsWith(m) ? x : null, false)); }
+        for (int i = 0; hay && i < 7; i++) { String x = Datos.mas(s, k * 7 + i); v.addView(f[k], celda(x.compareTo(g[0]) >= 0 && x.compareTo(g[1]) <= 0 ? x : null, false)); }
       }
       return v;
     }
