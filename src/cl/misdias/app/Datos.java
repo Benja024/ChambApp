@@ -32,7 +32,22 @@ final class Datos {
     {"Asistencia lista", "Attendance done", "Presença anotada", "Présence notée"},
     {"Semana pendiente de pago", "Week awaiting payment", "Semana com pagamento pendente", "Semaine en attente de paiement"},
     {"Mes pagado", "Month paid", "Mês pago", "Mois payé"},
-    {"Mes pendiente de pago", "Month awaiting payment", "Mês com pagamento pendente", "Mois en attente de paiement"}};
+    {"Mes pendiente de pago", "Month awaiting payment", "Mês com pagamento pendente", "Mois en attente de paiement"},
+    // 26 en adelante: recordatorios
+    {"¿Ya llegaste?", "Have you arrived?", "Já chegou?", "Déjà arrivé ?"},
+    {"Marca tu entrada de hoy.", "Log your start for today.", "Marque sua entrada de hoje.", "Notez votre arrivée d'aujourd'hui."},
+    {"¿Ya saliste?", "Have you finished?", "Já saiu?", "Déjà parti ?"},
+    {"Marca tu hora de salida.", "Log your end time.", "Marque sua hora de saída.", "Notez votre heure de départ."},
+    {"Todavía no anotas tu día.", "You haven't logged your day yet.", "Você ainda não anotou seu dia.", "Vous n'avez pas encore noté votre journée."},
+    {"Marcar entrada", "Log start", "Marcar entrada", "Noter l'arrivée"},
+    {"Posponer 10 min", "Snooze 10 min", "Adiar 10 min", "Répéter dans 10 min"},
+    {"¿Te pagaron la semana?", "Did you get paid for the week?", "Pagaram sua semana?", "La semaine a-t-elle été payée ?"},
+    {"¿Te pagaron el mes?", "Did you get paid for the month?", "Pagaram seu mês?", "Le mois a-t-il été payé ?"},
+    {"Sí, pagado", "Yes, paid", "Sim, pago", "Oui, payé"},
+    {"Pendiente", "Pending", "Pendente", "En attente"},
+    {"Recordatorios", "Reminders", "Lembretes", "Rappels"},
+    {"Alarmas", "Alarms", "Alarmes", "Alarmes"},
+    {"Así se verá tu recordatorio.", "This is how your reminder will look.", "Seu lembrete será assim.", "Votre rappel ressemblera à ceci."}};
   private static final Locale[] LOC = {new Locale("es", "CL"), Locale.US, new Locale("pt", "BR"), Locale.FRANCE};
 
   final JSONObject o;
@@ -124,6 +139,59 @@ final class Datos {
   String letra(String d) { int i = (sem(d) + 6) % 7; return t(21).substring(i, i + 1); }
   String corta(String d) { return new java.text.SimpleDateFormat("d MMM", LOC[l]).format(cal(d).getTime()); }
   String nombreMes(String d) { String m = new java.text.SimpleDateFormat("LLLL", LOC[l]).format(cal(d).getTime()); return m.substring(0, 1).toUpperCase(LOC[l]) + m.substring(1); }
+
+  // ---- Recordatorios (documento "avisos", ver index.html) ----
+  JSONObject avisos() { JSONObject a = o.optJSONObject("avisos"); return a == null ? new JSONObject() : a; }
+
+  /** Próxima vez que toca la hora h, en alguno de los días (0 domingo ... 6 sábado; null: todos). 0 si nunca. */
+  static long proxima(Calendar ya, String h, JSONArray dias) {
+    if (h == null || !h.matches("([01]\\d|2[0-3]):[0-5]\\d")) return 0;
+    for (int i = 0; i < 8; i++) {
+      Calendar c = (Calendar) ya.clone();
+      c.add(Calendar.DAY_OF_MONTH, i);
+      c.set(Calendar.HOUR_OF_DAY, min(h) / 60); c.set(Calendar.MINUTE, min(h) % 60); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+      boolean toca = dias == null;
+      for (int k = 0; dias != null && k < dias.length(); k++) toca |= dias.optInt(k, -1) == c.get(Calendar.DAY_OF_WEEK) - 1;
+      if (toca && c.getTimeInMillis() > ya.getTimeInMillis()) return c.getTimeInMillis();
+    }
+    return 0;
+  }
+
+  /** Día al que corresponde la salida: ayer si el turno termina pasada la medianoche. */
+  String diaSalida(String hoy) throws JSONException {
+    JSONObject c = o.optJSONObject(pre + "config");
+    return c != null && c.getString("out").compareTo(c.getString("in")) <= 0 ? mas(hoy, -1) : hoy;
+  }
+  boolean faltaEntrada(String d) { return lista() && dia(d) == null; }
+  boolean faltaSalida(String d) { JSONObject v = dia(d); return lista() && (v == null || "t".equals(v.optString("st")) && v.optString("out").isEmpty()); }
+
+  /** Clave del pago que falta marcar: el último periodo cerrado sin marca o, si no, el pendiente más antiguo. null si no hay. */
+  String semanaPorMarcar(String hoy) throws JSONException {
+    String s = mas(inicio(hoy), -7);
+    return !o.has(pre + "g-" + s) && semana(s) > 0 ? "g-" + s : pendienteDesde("g-", inicio(hoy));
+  }
+  String mesPorMarcar(String hoy) throws JSONException {
+    String k = mesMas(mesDe(hoy), -1);
+    return !o.has(pre + "gm-" + k) && mes(k) > 0 ? "gm-" + k : pendienteDesde("gm-", mesDe(hoy));
+  }
+  private String pendienteDesde(String tipo, String antesDe) {
+    String r = null;
+    for (Iterator<String> i = o.keys(); i.hasNext();) {
+      String k = i.next();
+      if (!k.startsWith(pre + tipo) || o.optJSONObject(k) == null || !o.optJSONObject(k).optBoolean("p")) continue;
+      String s = k.substring(pre.length() + tipo.length());
+      if (s.compareTo(antesDe) < 0 && (r == null || s.compareTo(r) < 0)) r = s;
+    }
+    return r == null ? null : tipo + r;
+  }
+  double totalPago(String k) throws JSONException { return k.startsWith("gm-") ? mes(k.substring(3)) : semana(k.substring(2)); }
+  String nombrePago(String k) {
+    if (k.startsWith("gm-")) return nombreMes(k.substring(3) + "-01");
+    return corta(k.substring(2)) + " – " + corta(mas(k.substring(2), 6));
+  }
+  void marcarPago(String k, boolean pagado, String hoy) throws JSONException {
+    o.put(pre + k, pagado ? new JSONObject().put("m", totalPago(k)).put("d", hoy) : new JSONObject().put("p", true).put("d", hoy));
+  }
 
   static long extra(JSONObject d) throws JSONException {
     if (d == null || !"t".equals(d.optString("st")) || d.optString("out").isEmpty()) return 0;

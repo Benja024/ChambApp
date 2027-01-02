@@ -151,6 +151,23 @@ form [type=submit]{background:var(--blue);color:var(--on)}
   <div><button type="button" data-h="-1" aria-label="Quitar una hora">−</button><button type="button" data-h="1" aria-label="Sumar una hora">+</button></div><div><button type="button" data-m="-1" aria-label="Quitar un minuto">−</button><button type="button" data-m="1" aria-label="Sumar un minuto">+</button></div></div>
   <p id="exP" class="mut" aria-live="polite"></p>
   <div class="two"><button type="button" id="exC">Cancelar</button><button type="submit">Guardar</button></div></form></dialog>
+<style>#recF h3{margin:4px 0 0;font-size:17px}#recF .two{align-items:end}.dds{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dds button{padding:0;min-height:42px}.dds [aria-pressed=true]{background:var(--blue)!important;color:var(--on)}#aBlo{display:grid;gap:10px;background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:14px;padding:12px}</style>
+<dialog id="recDlg" aria-labelledby="rT"><h2 id="rT">Recordatorios</h2>
+<form id="recF" novalidate>
+  <div id="aBlo" hidden><p>Las notificaciones de ChambApp están bloqueadas en tu celular.</p><button type="button" id="aAju">Abrir ajustes del celular</button></div>
+  <div class="two"><label>Al entrar<select id="aE"><option value="no">Nada</option><option value="noti">Notificación</option><option value="alarma">Alarma</option></select></label><label>Hora<input type="time" id="aEh"></label></div>
+  <div class="two"><label>Al salir<select id="aS"><option value="no">Nada</option><option value="noti">Notificación</option><option value="alarma">Alarma</option></select></label><label>Hora<input type="time" id="aSh"></label></div>
+  <div id="aDd"><p style="font-weight:600;font-size:15px;margin-bottom:6px">Qué días</p><div class="dds" id="aDs"></div></div>
+  <p class="mut">Solo te avisa si todavía no lo has anotado.</p>
+  <h3>Pagos</h3>
+  <label class="ck"><input type="checkbox" id="aPs">Recordarme marcar las semanas</label>
+  <label class="ck"><input type="checkbox" id="aPm">Recordarme marcar los meses, al empezar el siguiente</label>
+  <div class="two" id="aPx"><label id="aPdL">Día del aviso semanal<select id="aPd"></select></label><label>Hora<input type="time" id="aPh"></label></div>
+  <div class="two"><button type="button" id="aT1">Probar notificación</button><button type="button" id="aT2">Probar alarma</button></div>
+  <p class="mut" id="aLug">Los avisos son para tus días del primer lugar donde apareces.</p>
+  <p class="err" id="aErr" role="alert"></p>
+  <div class="two"><button type="button" id="aCan">Cancelar</button><button type="submit">Guardar</button></div>
+</form></dialog>
 <dialog id="noteDlg" aria-labelledby="nT"><h2 id="nT"></h2>
 <form id="noteF"><label>Nota<textarea id="nTx" rows="4" maxlength="1000"></textarea></label>
   <div id="nFt" class="ths"></div>
@@ -167,6 +184,7 @@ form [type=submit]{background:var(--blue);color:var(--on)}
 <form id="ajF">
   <button type="button" class="op" data-aj="cfg"><b>Pago, semana y mes</b><span class="mut">Cuánto ganas, tu horario y cuándo empiezan tu semana y tu mes</span></button>
   <button type="button" class="op" data-aj="tema"><b>Temas, letra y efectos</b><span class="mut">Colores, tipo de letra, blur y liquid glass</span></button>
+  <button type="button" class="op" data-aj="rec" id="ajRec"><b>Recordatorios</b><span class="mut">Alarmas y avisos para marcar entrada, salida y pagos</span></button>
   <button type="button" class="op" data-aj="data"><b>Copia de mis datos</b><span class="mut">Guarda un respaldo o pasa tus días a otro lugar</span></button>
   <div class="idi" role="group" aria-labelledby="idT"><b id="idT">Idioma</b><div id="idiomas"><button type="button" data-l="es" lang="es">Español</button><button type="button" data-l="en" lang="en">English</button><button type="button" data-l="pt" lang="pt">Português</button><button type="button" data-l="fr" lang="fr">Français</button></div></div>
   <button type="button" id="ajX">Cerrar</button>
@@ -533,6 +551,28 @@ Sumar un minuto|Add one minute|Somar um minuto|Ajouter une minute
 Salida {0} · ganas {1}|End {0} · you earn {1}|Saída {0} · você ganha {1}|Départ {0} · vous gagnez {1}
 Son demasiadas horas para un solo día.|That is too many hours for one day.|São horas demais para um só dia.|C'est trop d'heures pour une seule journée.
 Horas extra guardadas|Overtime saved|Horas extras salvas|Heures sup. enregistrées
+Recordatorios|Reminders|Lembretes|Rappels
+Alarmas y avisos para marcar entrada, salida y pagos|Alarms and alerts to log start, end and payments|Alarmes e avisos para marcar entrada, saída e pagamentos|Alarmes et alertes pour noter arrivée, départ et paiements
+Al entrar|At start|Na entrada|À l'arrivée
+Al salir|At end|Na saída|Au départ
+Nada|Nothing|Nada|Rien
+Notificación|Notification|Notificação|Notification
+Alarma|Alarm|Alarme|Alarme
+Hora|Time|Hora|Heure
+Qué días|Which days|Quais dias|Quels jours
+Solo te avisa si todavía no lo has anotado.|It only alerts you if you haven't logged it yet.|Só avisa se você ainda não anotou.|Vous n'êtes averti que si ce n'est pas encore noté.
+Pagos|Payments|Pagamentos|Paiements
+Recordarme marcar las semanas|Remind me to mark the weeks|Lembrar de marcar as semanas|Me rappeler de marquer les semaines
+Recordarme marcar los meses, al empezar el siguiente|Remind me to mark the months, when the next one starts|Lembrar de marcar os meses, quando o seguinte começar|Me rappeler de marquer les mois, au début du suivant
+Día del aviso semanal|Day of the weekly alert|Dia do aviso semanal|Jour de l'alerte hebdomadaire
+Probar notificación|Test notification|Testar notificação|Tester la notification
+Probar alarma|Test alarm|Testar alarme|Tester l'alarme
+Las notificaciones de ChambApp están bloqueadas en tu celular.|ChambApp notifications are blocked on your phone.|As notificações do ChambApp estão bloqueadas no seu celular.|Les notifications de ChambApp sont bloquées sur votre téléphone.
+Abrir ajustes del celular|Open phone settings|Abrir ajustes do celular|Ouvrir les réglages du téléphone
+Elige al menos un día.|Choose at least one day.|Escolha pelo menos um dia.|Choisissez au moins un jour.
+Falta la hora del aviso.|The alert time is missing.|Falta a hora do aviso.|Il manque l'heure de l'alerte.
+Recordatorios guardados|Reminders saved|Lembretes salvos|Rappels enregistrés
+Los avisos son para tus días del primer lugar donde apareces.|Alerts are for your days in the first place you appear in.|Os avisos são para seus dias no primeiro lugar em que você aparece.|Les alertes concernent vos jours dans le premier lieu où vous figurez.
 Pagado aparte: {0}|Paid separately: {0}|Pago à parte: {0}|Payé à part : {0}
 Este día no se suma a lo que debes recibir.|This day is not added to what you should receive.|Este dia não entra no que você deve receber.|Ce jour n'est pas ajouté à ce que vous devez recevoir.
 Día borrado|Day deleted|Dia apagado|Jour supprimé
@@ -764,7 +804,7 @@ $('exC').onclick=()=>$('exDlg').close();
 $('exF').onsubmit=e=>{e.preventDefault();if(!exCabe())return exUI();const x=exMin(),antes=exD.out?Math.round(calc(exD).x):-1,o=endAt(exD,x);$('exDlg').close();
   if(x===antes)return;if(exForm){$('dOut').value=o;dayUI()}else put(cur,{...exD,out:o},L('Horas extra guardadas'))};
 // Cada <select> guarda el valor; lo que se ve es un botón que abre una lista con el estilo de la app
-const LISTAS=['dSt','cMode','cXm','cWs','cMs'];let listaDe='',menuF=null;
+const LISTAS=['dSt','cMode','cXm','cWs','cMs','aE','aS','aPd'];let listaDe='',menuF=null;
 const sincro=()=>{for(const i of LISTAS){const s=$(i),b=s.nextElementSibling;b.firstChild.textContent=s.selectedOptions[0]?.textContent||'';b.setAttribute('aria-label',(s.previousSibling.textContent||'').trim()+': '+b.firstChild.textContent)}};
 for(const i of LISTAS){const s=$(i);s.hidden=true;const b=document.createElement('button');b.type='button';b.className='lis';b.setAttribute('aria-haspopup','listbox');b.append(document.createElement('span'));s.after(b);b.onclick=e=>{e.preventDefault();abrirLista(i,b)}}
 function abrirLista(i,b){const s=$(i);listaDe=i;menuF=null;abrirOp(b,s.previousSibling.textContent.trim(),[...s.options].map(o=>o.textContent),s.selectedIndex)}
@@ -987,7 +1027,37 @@ try{idioma(window.Disco?'es':localStorage.idioma)}catch{idioma('es')}
 $('ajBtn').onclick=openAj;$('ajX').onclick=()=>$('ajDlg').close();
 $('ajF').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
   if(d.l){idioma(d.l);write('idioma',{l:d.l});render()}
-  else if(d.aj){$('ajDlg').close();d.aj==='tema'?openTema():d.aj==='cfg'?openCfg():openData()}};
+  else if(d.aj){$('ajDlg').close();d.aj==='tema'?openTema():d.aj==='cfg'?openCfg():d.aj==='rec'?openRec():openData()}};
+
+/* Recordatorios: aquí se eligen; los programa y muestra Android (ver Avisos.java) */
+let recDias=[];
+function recUI(){
+  sincro();const e=$('aE').value!=='no',s=$('aS').value!=='no',ps=$('aPs').checked,pm=$('aPm').checked;
+  $('aEh').disabled=!e;$('aSh').disabled=!s;$('aDd').hidden=!e&&!s;$('aPx').hidden=!ps&&!pm;$('aPdL').style.visibility=ps?'':'hidden';$('aLug').hidden=lugares().length<2;
+  for(const b of $('aDs').children)b.setAttribute('aria-pressed',recDias.includes(+b.dataset.w))}
+function openRec(v,dd){
+  if(!ready)return;const a=store.avisos||{},c=store.config||cfg||DEF;
+  $('aE').value=a.e||'no';$('aEh').value=a.eh||c.in;$('aS').value=a.s||'no';$('aSh').value=a.sh||c.out;recDias=[...(dd||a.d||[0,1,2,3,4,5,6])];
+  $('aPs').checked=!!a.ps;$('aPm').checked=!!a.pm;$('aPh').value=a.ph||'10:00';
+  $('aPd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${f('2026-12-'+(27+i),{weekday:'long'})}</option>`).join('');$('aPd').value=a.pd??6;
+  $('aDs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button type="button" data-w="${i}" aria-label="${f('2026-12-'+(27+i),{weekday:'long'})}">${letra('2026-12-'+(27+i))}</button>`).join('');
+  $('aErr').textContent='';$('aBlo').hidden=!(a.e||a.s||a.ps||a.pm)||Disco.puedeAvisar();fill(v);recUI();if(!$('recDlg').open)$('recDlg').showModal()}
+$('ajRec').hidden=!window.Disco?.pedirAvisos;
+$('recF').oninput=recUI;
+$('aDs').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w===undefined)return;recDias=recDias.includes(+w)?recDias.filter(x=>x!==+w):[...recDias,+w].sort();recUI()};
+$('aCan').onclick=()=>$('recDlg').close();$('aAju').onclick=()=>Disco.ajustesAvisos();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('recDlg').open&&Disco.puedeAvisar())$('aBlo').hidden=true});
+// Si falta el permiso, primero se pide; la prueba sale cuando lo das
+let prueba=null;
+const probar=x=>{if(Disco.puedeAvisar())return Disco.probarAviso(x);prueba=x;Disco.pedirAvisos()};
+$('aT1').onclick=()=>probar(false);$('aT2').onclick=()=>probar(true);
+window.permisoAvisos=x=>{const si=x==='si';$('aBlo').hidden=si;if(si&&prueba!==null)Disco.probarAviso(prueba);prueba=null;
+  if(!si){if(!$('recDlg').open)openRec();$('aBlo').hidden=false;$('aBlo').scrollIntoView({block:'nearest'})}};
+$('recF').onsubmit=e=>{e.preventDefault();
+  const v={e:$('aE').value,eh:$('aEh').value,s:$('aS').value,sh:$('aSh').value,d:recDias,ps:$('aPs').checked,pm:$('aPm').checked,pd:+$('aPd').value,ph:$('aPh').value},en=v.e!=='no',sa=v.s!=='no',pa=v.ps||v.pm;
+  if(en&&!v.eh||sa&&!v.sh||pa&&!v.ph)return $('aErr').textContent=L('Falta la hora del aviso.');
+  if((en||sa)&&!v.d.length)return $('aErr').textContent=L('Elige al menos un día.');
+  write('avisos',v);$('recDlg').close();toast(L('Recordatorios guardados'));if(en||sa||pa)q.then(()=>Disco.pedirAvisos())};
 
 /* Respaldo */
 const pack=fotos=>JSON.stringify({app:'mis-dias-trabajados',v:1,data:fotos?store:Object.fromEntries(Object.entries(store).map(([k,{ft,...v}])=>[k,v]))});
@@ -998,7 +1068,8 @@ function unpack(txt){
   // Si la copia viene sin fotos, se conservan las que ya están aquí
   const F=(id,v)=>{const l=Array.isArray(v.ft)?v.ft.filter(idF).slice(0,12):store[id]?.ft||[];return l.length?{ft:l}:{}},conYo=Object.keys(o.data).some(k=>k==='config'||/^\d{4}-/.test(k)),aquiYo=claves('yo').length>0;
   for(const[id,v]of Object.entries(o.data)){const k=id.replace(/^p[a-z0-9]+_/,'');if(!v||typeof v!=='object')continue;
-    if(id==='idioma'){if(LOC[v.l])out[id]={l:v.l}}
+    if(id==='avisos'){const m=x=>x==='noti'||x==='alarma'?x:'no',hh=x=>T(x)?x:'';out[id]={e:hh(v.eh)?m(v.e):'no',eh:hh(v.eh),s:hh(v.sh)?m(v.s):'no',sh:hh(v.sh),d:(Array.isArray(v.d)?v.d:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<7),ps:v.ps===true&&!!hh(v.ph),pm:v.pm===true&&!!hh(v.ph),pd:Number.isInteger(v.pd)&&v.pd>=0&&v.pd<7?v.pd:6,ph:hh(v.ph)}}
+    else if(id==='idioma'){if(LOC[v.l])out[id]={l:v.l}}
     else if(id==='tema'){const t=okT(v);if(t)out[id]=t}
     else if(id==='people'){const l=(Array.isArray(v.list)?v.list:[]).filter(x=>/^p[a-z0-9]+$/.test(x?.id)&&x.name).map(x=>({id:x.id,name:S(x.name).slice(0,40),...(/^l[a-z0-9]+$/.test(x.l)?{l:x.l}:{}),...(x.me===true?{me:true}:{})}));if(l.length)out[id]={list:[...people().filter(x=>!l.some(y=>y.id===x.id)),...l]}}
     else if(k==='config'){if(M(v.mode)&&T(v.in)&&T(v.out)&&N(v.pay)&&N(v.br)&&N(v.x)&&(v.xm==='pct'||v.xm==='fix'))out[id]={mode:v.mode,pay:v.pay,in:v.in,out:v.out,br:v.br,xm:v.xm,x:v.x,ws:Number.isInteger(v.ws)&&v.ws>=0&&v.ws<7?v.ws:1,ms:Number.isInteger(v.ms)&&v.ms>0&&v.ms<29?v.ms:1}}
@@ -1054,11 +1125,11 @@ $('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.tar
 let seen=today();
 document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==seen){if(cur===seen)cur=t;seen=t;render()}});
 const vals=F=>Object.fromEntries([...F.elements].filter(e=>e.id&&e.type!=='file'&&e.type!=='submit'&&e.type!=='button').map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
-let back=null;const opened=()=>['op','ex','foto','cf','day','cfg','note','data','tema','aj'].find(k=>$(k+'Dlg').open)||'';
+let back=null;const opened=()=>['op','ex','foto','cf','day','cfg','note','data','rec','tema','aj'].find(k=>$(k+'Dlg').open)||'';
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{const o=opened();return{view,cur,edit,pid,noteK,nf,draft,dlg:o,v:o&&$(o+'F')?vals($(o+'F')):null}});
 const start=d=>{if(d?.view){view=d.view;cur=d.cur;pid=d.pid||'yo';if(ready)pick();if(d.dlg)back=d}render();if(ready)restore()};
-const restore=()=>{if(back){const b=back;back=null;({day:()=>openDay(b.edit,b.v),cfg:()=>openCfg(b.v),op(){},ex(){},foto(){},cf(){},note:()=>openNote(b.noteK,b.v,b.nf),data:()=>openData(b.v),tema:()=>openTema(b.draft),aj:openAj})[b.dlg]()}};
+const restore=()=>{if(back){const b=back;back=null;({day:()=>openDay(b.edit,b.v),cfg:()=>openCfg(b.v),op(){},ex(){},foto(){},cf(){},note:()=>openNote(b.noteK,b.v,b.nf),data:()=>openData(b.v),tema:()=>openTema(b.draft),aj:openAj,rec:()=>openRec(b.v)})[b.dlg]()}};
 hot?.ready?hot.ready(start):start(hot?.data);
 render();
 (async()=>{

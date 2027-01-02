@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.*;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.*;
@@ -14,11 +15,15 @@ import org.json.*;
 public class Main extends Activity {
   private static final int GUARDAR = 1, ABRIR = 2, FOTOS = 3;
   private WebView web;
+  /** La pantalla abierta, para avisarle cuando un widget o recordatorio cambia los datos. */
+  private static Main viva;
   private String pendiente;
   private ValueCallback<Uri[]> elegidas;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    viva = this;
+    Avisos.programar(this);
     web = new WebView(this);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setAllowFileAccess(false);
@@ -52,13 +57,20 @@ public class Main extends Activity {
   // El widget pudo anotar algo mientras la app estaba en segundo plano
   @Override protected void onResume() { super.onResume(); web.evaluateJavascript("window.recargar&&recargar()", null); }
 
-  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { if (viva == this) viva = null; web.destroy(); super.onDestroy(); }
 
   private void pintar(int barra, int fondo, boolean clara) {
     getWindow().setStatusBarColor(barra);
     getWindow().getDecorView().setBackgroundColor(fondo);
     web.setSystemUiVisibility(clara ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
   }
+
+  static void recargar() {
+    final Main m = viva;
+    if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (!m.isDestroyed()) m.web.evaluateJavascript("window.recargar&&recargar()", null); } });
+  }
+
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { js("permisoAvisos", Avisos.permitidos(this) ? "si" : "no"); }
 
   private void js(String f, String t) { web.evaluateJavascript(f + "(" + JSONObject.quote(t) + ")", null); }
 
@@ -110,8 +122,28 @@ public class Main extends Activity {
 
     @JavascriptInterface public boolean guardar(String t) {
       boolean ok = Archivo.guardar(Main.this, t);
-      if (ok) Widget.refrescar(Main.this);
+      if (ok) { Widget.refrescar(Main.this); Avisos.programar(Main.this); }
       return ok;
+    }
+
+    @JavascriptInterface public boolean puedeAvisar() { return Avisos.permitidos(Main.this); }
+    @JavascriptInterface public void probarAviso(boolean alarma) { Avisos.probar(Main.this, alarma); }
+    @JavascriptInterface public void pedirAvisos() {
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          // Android 13 o superior pregunta; antes vienen permitidas
+          if (Build.VERSION.SDK_INT >= 33 && !Avisos.permitidos(Main.this)) requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 7);
+          else js("permisoAvisos", Avisos.permitidos(Main.this) ? "si" : "no");
+        }
+      });
+    }
+    @JavascriptInterface public void ajustesAvisos() {
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          try { startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())); }
+          catch (ActivityNotFoundException e) { /* sin esa pantalla */ }
+        }
+      });
     }
 
     @JavascriptInterface public boolean foto(String id, String b64) { return Fotos.guardar(Main.this, id, b64); }

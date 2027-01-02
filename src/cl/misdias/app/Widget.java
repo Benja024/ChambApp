@@ -35,7 +35,7 @@ public class Widget extends AppWidgetProvider {
         synchronized (Archivo.LLAVE) {
           Datos d = new Datos(Archivo.leer(c));
           boolean hecho = OK.equals(a) ? d.confirmar(hoy) : SALIDA.equals(a) ? d.salida(hoy, Datos.hora(ya)) : d.paso(hoy, MAS.equals(a) ? 1 : -1);
-          if (hecho) Archivo.guardar(c, d.o.toString());
+          if (hecho) { Archivo.guardar(c, d.o.toString()); Main.recargar(); }
           else if (SALIDA.equals(a)) Toast.makeText(c, d.t(10), Toast.LENGTH_LONG).show();
         }
       } catch (Exception e) { /* datos ilegibles: no se toca el archivo */ }
