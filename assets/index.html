@@ -158,7 +158,7 @@ form [type=submit]{background:var(--blue);color:var(--on)}
   <div id="aPan" class="blo" hidden><p>Tu celular no deja que la alarma ocupe toda la pantalla.</p><button type="button" id="aPaB">Permitir pantalla completa</button></div>
   <fieldset><legend>Al entrar</legend><div class="avi"><label class="ck"><input type="checkbox" id="en">Notificación</label><input type="time" id="enh" aria-label="Hora de la notificación"></div><div class="avi"><label class="ck"><input type="checkbox" id="ea">Alarma</label><input type="time" id="eah" aria-label="Hora de la alarma"></div></fieldset>
   <fieldset><legend>Al salir</legend><div class="avi"><label class="ck"><input type="checkbox" id="sn">Notificación</label><input type="time" id="snh" aria-label="Hora de la notificación"></div><div class="avi"><label class="ck"><input type="checkbox" id="sa">Alarma</label><input type="time" id="sah" aria-label="Hora de la alarma"></div></fieldset>
-  <div id="aDd"><p style="font-weight:600;font-size:15px;margin-bottom:6px">Qué días</p><div class="dds" id="aDs"></div></div>
+  <div id="aDd"><p style="font-weight:600;font-size:15px;margin-bottom:6px">Qué días</p><div class="dds" id="aDs"></div><label class="ck" style="margin-top:16px"><input type="checkbox" id="aPp">No avisar si la semana ya está pagada</label><p class="mut" style="margin-top:4px">Al marcarla como pagada, se callan los avisos de entrada y salida que queden. Vuelven con la semana siguiente.</p></div>
   <p class="mut">Puedes activar una, las dos o ninguna. Solo avisan si todavía no lo has anotado.</p>
   <h3>Pagos</h3>
   <label class="ck"><input type="checkbox" id="aPs">Recordarme marcar las semanas</label>
@@ -591,6 +591,8 @@ Tono de la notificación|Notification sound|Toque da notificação|Sonnerie de l
 Tono de la alarma|Alarm sound|Toque do alarme|Sonnerie de l'alarme
 Ese tono no se puede usar. Elige otro.|That sound can't be used. Choose another.|Esse toque não pode ser usado. Escolha outro.|Cette sonnerie est inutilisable. Choisissez-en une autre.
 Tu celular no tiene un selector de tonos|Your phone has no sound picker|Seu celular não tem um seletor de toques|Votre téléphone n'a pas de sélecteur de sonneries
+No avisar si la semana ya está pagada|Don't alert me if the week is already paid|Não avisar se a semana já estiver paga|Ne pas m'avertir si la semaine est déjà payée
+Al marcarla como pagada, se callan los avisos de entrada y salida que queden. Vuelven con la semana siguiente.|When you mark it as paid, the remaining check-in and check-out alerts go quiet. They return with the next week.|Ao marcá-la como paga, os avisos restantes de entrada e saída param. Voltam na semana seguinte.|Quand vous la marquez payée, les alertes d'arrivée et de départ restantes s'arrêtent. Elles reprennent la semaine suivante.
 Elige al menos un día.|Choose at least one day.|Escolha pelo menos um dia.|Choisissez au moins un jour.
 Falta la hora del aviso.|The alert time is missing.|Falta a hora do aviso.|Il manque l'heure de l'alerte.
 Recordatorios guardados|Reminders saved|Lembretes salvos|Rappels enregistrés
@@ -1063,7 +1065,7 @@ function recUI(){
 function openRec(v,dd){
   if(!ready)return;const a=avisos(),c=store.config||cfg||DEF;
   for(const k of AV){$(k).checked=!!a[k];$(k+'h').value=a[k+'h']||(k[0]==='e'?c.in:c.out)}recDias=[...(dd||a.d||[0,1,2,3,4,5,6])];
-  $('aPs').checked=!!a.ps;$('aPm').checked=!!a.pm;$('aPh').value=a.ph||'10:00';
+  $('aPs').checked=!!a.ps;$('aPp').checked=!!a.pp;$('aPm').checked=!!a.pm;$('aPh').value=a.ph||'10:00';
   $('aPd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${f('2026-12-'+(27+i),{weekday:'long'})}</option>`).join('');$('aPd').value=a.pd??6;
   $('aDs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button type="button" data-w="${i}" aria-label="${f('2026-12-'+(27+i),{weekday:'long'})}">${letra('2026-12-'+(27+i))}</button>`).join('');
   $('aErr').textContent='';$('aBlo').hidden=!(AV.some(k=>a[k])||a.ps||a.pm)||Disco.puedeAvisar();fill(v);tonos();recUI();if(!$('recDlg').open)$('recDlg').showModal()}
@@ -1083,7 +1085,7 @@ $('aT1').onclick=()=>probar(false);$('aT2').onclick=()=>probar(true);
 window.permisoAvisos=x=>{const si=x==='si';$('aBlo').hidden=si;if(si&&prueba!==null)Disco.probarAviso(prueba);prueba=null;
   if(!si){if(!$('recDlg').open)openRec();$('aBlo').hidden=false;$('aBlo').scrollIntoView({block:'nearest'})}};
 $('recF').onsubmit=e=>{e.preventDefault();
-  const v={d:recDias,ps:$('aPs').checked,pm:$('aPm').checked,pd:+$('aPd').value,ph:$('aPh').value},on=AV.filter(k=>$(k).checked),pa=v.ps||v.pm;for(const k of AV){v[k]=$(k).checked;v[k+'h']=$(k+'h').value}
+  const v={d:recDias,pp:$('aPp').checked,ps:$('aPs').checked,pm:$('aPm').checked,pd:+$('aPd').value,ph:$('aPh').value},on=AV.filter(k=>$(k).checked),pa=v.ps||v.pm;for(const k of AV){v[k]=$(k).checked;v[k+'h']=$(k+'h').value}
   if(on.some(k=>!v[k+'h'])||pa&&!v.ph)return $('aErr').textContent=L('Falta la hora del aviso.');
   if(on.length&&!v.d.length)return $('aErr').textContent=L('Elige al menos un día.');
   write('avisos',v);$('recDlg').close();toast(L('Recordatorios guardados'));if(on.length||pa)q.then(()=>Disco.pedirAvisos())};
@@ -1097,7 +1099,7 @@ function unpack(txt){
   // Si la copia viene sin fotos, se conservan las que ya están aquí
   const F=(id,v)=>{const l=Array.isArray(v.ft)?v.ft.filter(idF).slice(0,12):store[id]?.ft||[];return l.length?{ft:l}:{}},conYo=Object.keys(o.data).some(k=>k==='config'||/^\d{4}-/.test(k)),aquiYo=claves('yo').length>0;
   for(const[id,v]of Object.entries(o.data)){const k=id.replace(/^p[a-z0-9]+_/,'');if(!v||typeof v!=='object')continue;
-    if(id==='avisos'){const hh=x=>T(x)?x:'',w={d:(Array.isArray(v.d)?v.d:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<7),ps:v.ps===true&&!!hh(v.ph),pm:v.pm===true&&!!hh(v.ph),pd:Number.isInteger(v.pd)&&v.pd>=0&&v.pd<7?v.pd:6,ph:hh(v.ph)};
+    if(id==='avisos'){const hh=x=>T(x)?x:'',w={pp:v.pp===true,d:(Array.isArray(v.d)?v.d:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<7),ps:v.ps===true&&!!hh(v.ph),pm:v.pm===true&&!!hh(v.ph),pd:Number.isInteger(v.pd)&&v.pd>=0&&v.pd<7?v.pd:6,ph:hh(v.ph)};
       for(const k of['e','s'])for(const t of['n','a']){const viejo=v[k+'n']===undefined,hr=hh(viejo?v[k+'h']:v[k+t+'h']);w[k+t]=!!hr&&(viejo?v[k]===(t==='n'?'noti':'alarma'):v[k+t]===true);w[k+t+'h']=hr}out[id]=w}
     else if(id==='idioma'){if(LOC[v.l])out[id]={l:v.l}}
     else if(id==='tema'){const t=okT(v);if(t)out[id]=t}

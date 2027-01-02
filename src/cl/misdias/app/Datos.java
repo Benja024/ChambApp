@@ -175,8 +175,12 @@ final class Datos {
     JSONObject c = o.optJSONObject(pre + "config");
     return c != null && c.getString("out").compareTo(c.getString("in")) <= 0 ? mas(hoy, -1) : hoy;
   }
-  boolean faltaEntrada(String d) { return lista() && dia(d) == null; }
-  boolean faltaSalida(String d) { JSONObject v = dia(d); return lista() && (v == null || "t".equals(v.optString("st")) && v.optString("out").isEmpty()); }
+  /** Con la opción activa, una semana ya pagada no avisa más entradas ni salidas. */
+  boolean callada(String d) {
+    try { JSONObject g = o.optJSONObject(pre + "g-" + inicio(d)); return g != null && !g.optBoolean("p") && avisos().optBoolean("pp"); } catch (Exception e) { return false; }
+  }
+  boolean faltaEntrada(String d) { return !callada(d) && lista() && dia(d) == null; }
+  boolean faltaSalida(String d) { JSONObject v = dia(d); return !callada(d) && lista() && (v == null || "t".equals(v.optString("st")) && v.optString("out").isEmpty()); }
 
   /** Clave del pago que falta marcar: el último periodo cerrado sin marca o, si no, el pendiente más antiguo. null si no hay. */
   String semanaPorMarcar(String hoy) throws JSONException {
