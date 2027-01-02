@@ -151,7 +151,7 @@ form [type=submit]{background:var(--blue);color:var(--on)}
   <div><button type="button" data-h="-1" aria-label="Quitar una hora">−</button><button type="button" data-h="1" aria-label="Sumar una hora">+</button></div><div><button type="button" data-m="-1" aria-label="Quitar un minuto">−</button><button type="button" data-m="1" aria-label="Sumar un minuto">+</button></div></div>
   <p id="exP" class="mut" aria-live="polite"></p>
   <div class="two"><button type="button" id="exC">Cancelar</button><button type="submit">Guardar</button></div></form></dialog>
-<style>#recF h3{margin:4px 0 0;font-size:17px}#recF .two{align-items:end}.dds{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dds button{padding:0;min-height:42px}.dds [aria-pressed=true]{background:var(--blue)!important;color:var(--on)}#recF fieldset{margin:0;border:1px solid var(--line);border-radius:16px;padding:2px 10px 8px;background:color-mix(in srgb,var(--ink) 3%,transparent)}#recF legend{font-weight:800;font-size:17px;padding:0 6px;margin-left:-6px}.avi input[type=time]{padding-inline:8px;text-align:center;min-width:0}.avi input[type=time]::-webkit-calendar-picker-indicator{display:none}.avi{display:grid;grid-template-columns:1fr 102px;gap:8px;align-items:center;padding-block:5px}.avi+.avi{border-top:1px solid var(--line)}.avi input[type=time]:disabled{opacity:.35}#recF .ck input{appearance:none;width:46px;height:27px;border-radius:99px;background:color-mix(in srgb,var(--ink) 26%,transparent);position:relative;transition:background .2s;margin:0;flex:none}#recF .ck input::before{content:"";position:absolute;inset:3px auto 3px 3px;width:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}#recF .ck input:checked{background:var(--blue)}#recF .ck input:checked::before{transform:translateX(19px)}#recF label.ck{grid-template-columns:46px 1fr;gap:9px}.blo{display:grid;gap:10px;background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:14px;padding:12px}</style>
+<style>#recF h3{margin:4px 0 0;font-size:17px}#recF .two{align-items:end}.dds{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dds button{padding:0;min-height:42px}.dds [aria-pressed=true]{background:var(--blue)!important;color:var(--on)}#recF fieldset{margin:0;border:1px solid var(--line);border-radius:16px;padding:2px 10px 8px;background:color-mix(in srgb,var(--ink) 3%,transparent)}#recF legend{font-weight:800;font-size:17px;padding:0 6px;margin-left:-6px}.avi input[type=time]{padding-inline:8px;text-align:center;min-width:0}.avi input[type=time]::-webkit-calendar-picker-indicator{display:none}.avi{display:grid;grid-template-columns:1fr 102px;gap:8px;align-items:center;padding-block:5px}.avi+.avi{border-top:1px solid var(--line)}.avi input[type=time]:disabled{opacity:.35}#recF .ck input{appearance:none;width:46px;height:27px;border-radius:99px;background:color-mix(in srgb,var(--ink) 26%,transparent);position:relative;transition:background .2s;margin:0;flex:none}#recF .ck input::before{content:"";position:absolute;inset:3px auto 3px 3px;width:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}#recF .ck input:checked{background:var(--blue)}#recF .ck input:checked::before{transform:translateX(19px)}#recF label.ck{grid-template-columns:46px 1fr;gap:9px}.ton{display:grid;gap:6px;font-weight:600;font-size:15px;min-width:0;align-content:start}.ton button{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#recF fieldset .two{margin-bottom:10px}#recF fieldset>button{width:100%}.blo{display:grid;gap:10px;background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:14px;padding:12px}</style>
 <dialog id="recDlg" aria-labelledby="rT"><h2 id="rT">Recordatorios</h2>
 <form id="recF" novalidate>
   <div id="aBlo" class="blo" hidden><p>Las notificaciones de Jornal están bloqueadas en tu celular.</p><button type="button" id="aAju">Abrir ajustes del celular</button></div>
@@ -164,7 +164,10 @@ form [type=submit]{background:var(--blue);color:var(--on)}
   <label class="ck"><input type="checkbox" id="aPs">Recordarme marcar las semanas</label>
   <label class="ck"><input type="checkbox" id="aPm">Recordarme marcar los meses, al empezar el siguiente</label>
   <div class="two" id="aPx"><label id="aPdL">Día del aviso semanal<select id="aPd"></select></label><label>Hora del aviso<input type="time" id="aPh"></label></div>
-  <div class="two"><button type="button" id="aT1">Probar notificación</button><button type="button" id="aT2">Probar alarma</button></div>
+  <h3>Sonido y vibración</h3>
+  <p class="mut">Se guardan apenas los eliges.</p>
+  <fieldset><legend>Notificación</legend><div class="two"><div class="ton"><span>Tono</span><button type="button" id="aS1"></button></div><label>Vibración<select id="aV1"><option value="">Normal</option><option value="corta">Corta</option><option value="larga">Larga</option><option value="latido">Latido</option><option value="rapida">Rápida</option><option value="no">Sin vibrar</option></select></label></div><button type="button" id="aT1">Probar notificación</button></fieldset>
+  <fieldset><legend>Alarma</legend><div class="two"><div class="ton"><span>Tono</span><button type="button" id="aS2"></button></div><label>Vibración<select id="aV2"><option value="">Normal</option><option value="corta">Corta</option><option value="larga">Larga</option><option value="latido">Latido</option><option value="rapida">Rápida</option><option value="no">Sin vibrar</option></select></label></div><button type="button" id="aT2">Probar alarma</button></fieldset>
   <p class="mut" id="aLug">Los avisos son para tus días del primer lugar donde apareces.</p>
   <p class="err" id="aErr" role="alert"></p>
   <div class="two"><button type="button" id="aCan">Cancelar</button><button type="submit">Guardar</button></div>
@@ -573,6 +576,21 @@ Puedes activar una, las dos o ninguna. Solo avisan si todavía no lo has anotado
 Hora del aviso|Alert time|Hora do aviso|Heure de l'alerte
 Tu celular no deja que la alarma ocupe toda la pantalla.|Your phone doesn't let the alarm use the full screen.|Seu celular não deixa o alarme ocupar a tela toda.|Votre téléphone empêche l'alarme de s'afficher en plein écran.
 Permitir pantalla completa|Allow full screen|Permitir tela cheia|Autoriser le plein écran
+Sonido y vibración|Sound and vibration|Som e vibração|Son et vibration
+Se guardan apenas los eliges.|They are saved as soon as you choose them.|São salvos assim que você escolhe.|Enregistrés dès que vous les choisissez.
+Tono|Sound|Toque|Sonnerie
+Vibración|Vibration|Vibração|Vibration
+Sin sonido|No sound|Sem som|Sans son
+Tono elegido|Chosen sound|Toque escolhido|Sonnerie choisie
+Sin vibrar|No vibration|Sem vibrar|Sans vibration
+Corta|Short|Curta|Courte
+Larga|Long|Longa|Longue
+Latido|Heartbeat|Batimento|Battement
+Rápida|Fast|Rápida|Rapide
+Tono de la notificación|Notification sound|Toque da notificação|Sonnerie de la notification
+Tono de la alarma|Alarm sound|Toque do alarme|Sonnerie de l'alarme
+Ese tono no se puede usar. Elige otro.|That sound can't be used. Choose another.|Esse toque não pode ser usado. Escolha outro.|Cette sonnerie est inutilisable. Choisissez-en une autre.
+Tu celular no tiene un selector de tonos|Your phone has no sound picker|Seu celular não tem um seletor de toques|Votre téléphone n'a pas de sélecteur de sonneries
 Elige al menos un día.|Choose at least one day.|Escolha pelo menos um dia.|Choisissez au moins un jour.
 Falta la hora del aviso.|The alert time is missing.|Falta a hora do aviso.|Il manque l'heure de l'alerte.
 Recordatorios guardados|Reminders saved|Lembretes salvos|Rappels enregistrés
@@ -808,7 +826,7 @@ $('exC').onclick=()=>$('exDlg').close();
 $('exF').onsubmit=e=>{e.preventDefault();if(!exCabe())return exUI();const x=exMin(),antes=exD.out?Math.round(calc(exD).x):-1,o=endAt(exD,x);$('exDlg').close();
   if(x===antes)return;if(exForm){$('dOut').value=o;dayUI()}else put(cur,{...exD,out:o},L('Horas extra guardadas'))};
 // Cada <select> guarda el valor; lo que se ve es un botón que abre una lista con el estilo de la app
-const LISTAS=['dSt','cMode','cXm','cWs','cMs','aPd'];let listaDe='',menuF=null;
+const LISTAS=['dSt','cMode','cXm','cWs','cMs','aPd','aV1','aV2'];let listaDe='',menuF=null;
 const sincro=()=>{for(const i of LISTAS){const s=$(i),b=s.nextElementSibling;b.firstChild.textContent=s.selectedOptions[0]?.textContent||'';b.setAttribute('aria-label',(s.previousSibling.textContent||'').trim()+': '+b.firstChild.textContent)}};
 for(const i of LISTAS){const s=$(i);s.hidden=true;const b=document.createElement('button');b.type='button';b.className='lis';b.setAttribute('aria-haspopup','listbox');b.append(document.createElement('span'));s.after(b);b.onclick=e=>{e.preventDefault();abrirLista(i,b)}}
 function abrirLista(i,b){const s=$(i);listaDe=i;menuF=null;abrirOp(b,s.previousSibling.textContent.trim(),[...s.options].map(o=>o.textContent),s.selectedIndex)}
@@ -1048,7 +1066,10 @@ function openRec(v,dd){
   $('aPs').checked=!!a.ps;$('aPm').checked=!!a.pm;$('aPh').value=a.ph||'10:00';
   $('aPd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${f('2026-12-'+(27+i),{weekday:'long'})}</option>`).join('');$('aPd').value=a.pd??6;
   $('aDs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button type="button" data-w="${i}" aria-label="${f('2026-12-'+(27+i),{weekday:'long'})}">${letra('2026-12-'+(27+i))}</button>`).join('');
-  $('aErr').textContent='';$('aBlo').hidden=!(AV.some(k=>a[k])||a.ps||a.pm)||Disco.puedeAvisar();fill(v);recUI();if(!$('recDlg').open)$('recDlg').showModal()}
+  $('aErr').textContent='';$('aBlo').hidden=!(AV.some(k=>a[k])||a.ps||a.pm)||Disco.puedeAvisar();fill(v);tonos();recUI();if(!$('recDlg').open)$('recDlg').showModal()}
+window.tonos=()=>{const o=JSON.parse(Disco.sonidos());for(const[n,k]of[[1,'n'],[2,'a']]){const t=o[k+'t'],x=t===''?L('Normal'):t==='no'?L('Sin sonido'):t.slice(1)||L('Tono elegido');$('aS'+n).textContent=x;$('aS'+n).setAttribute('aria-label',L(n===1?'Tono de la notificación':'Tono de la alarma')+': '+x);$('aV'+n).value=o[k+'v']}sincro()};
+for(const n of[1,2]){$('aS'+n).onclick=()=>Disco.elegirTono(n===2,L(n===1?'Tono de la notificación':'Tono de la alarma'));$('aV'+n).oninput=e=>Disco.vibracion(n===2,e.target.value)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('recDlg').open)tonos()});
 $('aPaB').onclick=()=>Disco.ajustesPantalla();
 $('ajRec').hidden=!window.Disco?.pedirAvisos;
 $('recF').oninput=recUI;

@@ -3,6 +3,7 @@ package cl.misdias.app;
 import android.app.Activity;
 import android.content.*;
 import android.graphics.Color;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,7 +14,7 @@ import java.util.*;
 import org.json.*;
 
 public class Main extends Activity {
-  private static final int GUARDAR = 1, ABRIR = 2, FOTOS = 3;
+  private static final int GUARDAR = 1, ABRIR = 2, FOTOS = 3, TONO = 4, TONO_ALARMA = 5;
   private WebView web;
   /** La pantalla abierta, para avisarle cuando un widget o recordatorio cambia los datos. */
   private static Main viva;
@@ -76,6 +77,15 @@ public class Main extends Activity {
 
   @Override protected void onActivityResult(final int q, int r, Intent i) {
     if (q == FOTOS) { entregar(r == RESULT_OK ? i : null); return; }
+    if (q == TONO || q == TONO_ALARMA) {
+      if (r != RESULT_OK || i == null) return;
+      Uri t = i.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+      String v = t == null ? "no" : t.equals(Avisos.porDefecto(q == TONO_ALARMA)) ? "" : t.toString();
+      if (Avisos.sirve(this, v)) Avisos.cambiar(this, q == TONO_ALARMA, "tono", v);
+      else js("aviso", "Ese tono no se puede usar. Elige otro.");
+      web.evaluateJavascript("window.tonos&&tonos()", null);
+      return;
+    }
     if (r != RESULT_OK || i == null || i.getData() == null) return;
     final Uri u = i.getData();
     final String datos = pendiente;
@@ -128,6 +138,39 @@ public class Main extends Activity {
 
     @JavascriptInterface public boolean puedeAvisar() { return Avisos.permitidos(Main.this); }
     @JavascriptInterface public void probarAviso(final boolean alarma) { runOnUiThread(new Runnable() { @Override public void run() { Avisos.probar(Main.this, alarma); } }); }
+    /** nt y at: nombre del tono ("" normal, "no" sin sonido); nv y av: vibración. */
+    @JavascriptInterface public String sonidos() {
+      JSONObject o = new JSONObject();
+      try {
+        for (String k : new String[] {"n", "a"}) {
+          Avisos.sincronizar(Main.this, k.equals("a"));
+          String t = Avisos.sonidos(Main.this).getString(k + "tono", "");
+          if (!t.isEmpty() && !t.equals("no")) try { t = "=" + RingtoneManager.getRingtone(Main.this, Uri.parse(t)).getTitle(Main.this); } catch (Exception e) { t = "="; }
+          o.put(k + "t", t).put(k + "v", Avisos.sonidos(Main.this).getString(k + "vib", ""));
+        }
+      } catch (JSONException e) { /* vacío */ }
+      return o.toString();
+    }
+    @JavascriptInterface public void elegirTono(final boolean alarma, final String titulo) {
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          String t = Avisos.sonidos(Main.this).getString(alarma ? "atono" : "ntono", "");
+          Uri def = Avisos.porDefecto(alarma);
+          Intent i = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER).putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, alarma ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION).putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, titulo)
+            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true).putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true).putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, def)
+            .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, t.isEmpty() ? def : t.equals("no") ? null : Uri.parse(t));
+          try { startActivityForResult(i, alarma ? TONO_ALARMA : TONO); }
+          catch (ActivityNotFoundException e) { js("aviso", "Tu celular no tiene un selector de tonos"); }
+        }
+      });
+    }
+    /** Guarda la vibración y la hace sentir una vez. */
+    @JavascriptInterface public void vibracion(boolean alarma, String v) {
+      Avisos.cambiar(Main.this, alarma, "vib", v);
+      android.os.Vibrator m = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+      m.cancel();
+      if (!v.equals("no")) m.vibrate(Avisos.patron(v, alarma), -1);
+    }
     @JavascriptInterface public boolean pantallaCompleta() { return Avisos.pantallaCompleta(Main.this); }
     @JavascriptInterface public void ajustesPantalla() {
       runOnUiThread(new Runnable() {

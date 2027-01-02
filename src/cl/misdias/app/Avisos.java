@@ -6,6 +6,7 @@ import android.media.*;
 import android.net.Uri;
 import android.os.Build;
 import java.util.Calendar;
+import java.util.List;
 import org.json.*;
 
 /** Recordatorios: programa los avisos, los muestra y atiende sus botones. Usa los mismos días que los widgets. */
@@ -153,8 +154,10 @@ public class Avisos extends BroadcastReceiver {
   }
 
   private static Notification.Builder armar(Context c, Datos d, boolean alarma, String titulo, String texto) {
-    String canal = alarma ? "alarmas" : "recordatorios";
-    canal(c, canal, d.t(alarma ? 38 : 37), alarma);
+    // Si el tono elegido se borró del celular, se vuelve al normal para que el aviso no quede mudo
+    sincronizar(c, alarma);
+    if (!sirve(c, sonidos(c).getString(alarma ? "atono" : "ntono", ""))) cambiar(c, alarma, "tono", "");
+    String canal = canal(c, d, alarma);
     Notification.Builder b;
     // Los canales existen desde Android 8 y este proyecto se compila con una versión anterior: por eso van por reflexión
     try { b = Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(c, canal); } catch (Exception e) { b = new Notification.Builder(c); }
@@ -171,19 +174,82 @@ public class Avisos extends BroadcastReceiver {
     ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(n, x);
   }
 
-  private static void canal(Context c, String id, String nombre, boolean alarma) {
+  // ---- Tono y vibración ----
+  // Android no deja cambiar el sonido de un canal ya creado: cada cambio hecho en la app crea un canal nuevo y borra el anterior.
+  // Se guardan aparte de los datos del usuario, porque los tonos son de este celular. Tono y vibración: "" normal, "no" ninguno.
+
+  static SharedPreferences sonidos(Context c) { return c.getSharedPreferences("Sonidos", Context.MODE_PRIVATE); }
+
+  private static String base(boolean alarma) { return alarma ? "alarmas" : "recordatorios"; }
+
+  private static String idCanal(Context c, boolean alarma) {
+    int v = sonidos(c).getInt((alarma ? "a" : "n") + "v", 0);
+    return base(alarma) + (v == 0 ? "" : "_" + v);
+  }
+
+  static Uri porDefecto(boolean alarma) { return RingtoneManager.getDefaultUri(alarma ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION); }
+
+  /** Si también se cambió en los ajustes del celular, manda lo que diga el celular. */
+  static void sincronizar(Context c, boolean alarma) {
     try {
-      Class<?> k = Class.forName("android.app.NotificationChannel");
-      Object ch = k.getConstructor(String.class, CharSequence.class, int.class).newInstance(id, nombre, 4);
-      if (alarma) {
-        Uri u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-        k.getMethod("setSound", Uri.class, AudioAttributes.class).invoke(ch, u, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-        k.getMethod("setVibrationPattern", long[].class).invoke(ch, new long[] {0, 700, 500, 700, 500});
+      Object ch = NotificationManager.class.getMethod("getNotificationChannel", String.class).invoke(c.getSystemService(Context.NOTIFICATION_SERVICE), idCanal(c, alarma));
+      if (ch == null) return;
+      Uri u = (Uri) ch.getClass().getMethod("getSound").invoke(ch);
+      boolean vibra = (Boolean) ch.getClass().getMethod("shouldVibrate").invoke(ch);
+      String k = alarma ? "a" : "n", vib = sonidos(c).getString(k + "vib", "");
+      sonidos(c).edit().putString(k + "tono", u == null ? "no" : u.equals(porDefecto(alarma)) ? "" : u.toString())
+        .putString(k + "vib", !vibra ? "no" : vib.equals("no") ? "" : vib).apply();
+    } catch (Exception e) { /* sin canales */ }
+  }
+
+  static boolean sirve(Context c, String tono) {
+    if (tono.isEmpty() || tono.equals("no")) return true;
+    try {
+      android.content.res.AssetFileDescriptor f = c.getContentResolver().openAssetFileDescriptor(Uri.parse(tono), "r");
+      if (f == null) return false;
+      f.close();
+      return true;
+    } catch (Exception e) { return false; }
+  }
+
+  /** campo: "tono" o "vib". */
+  static void cambiar(Context c, boolean alarma, String campo, String valor) {
+    sincronizar(c, alarma);
+    String k = alarma ? "a" : "n";
+    if (valor.equals(sonidos(c).getString(k + campo, ""))) return;
+    sonidos(c).edit().putString(k + campo, valor).putInt(k + "v", sonidos(c).getInt(k + "v", 0) + 1).commit();
+    try { canal(c, new Datos(Archivo.leer(c)), alarma); } catch (Exception e) { /* se crea con el próximo aviso */ }
+  }
+
+  static long[] patron(String v, boolean alarma) {
+    // Terminan en pausa porque la alarma los repite sin parar
+    if (v.equals("corta")) return new long[] {0, 200, 900};
+    if (v.equals("larga")) return new long[] {0, 1200, 700};
+    if (v.equals("latido")) return new long[] {0, 120, 130, 260, 800};
+    if (v.equals("rapida")) return new long[] {0, 110, 90, 110, 90, 110, 90, 110, 600};
+    return alarma ? new long[] {0, 700, 500, 700, 500} : new long[] {0, 250, 250, 250};
+  }
+
+  private static String canal(Context c, Datos d, boolean alarma) {
+    SharedPreferences p = sonidos(c);
+    String k = alarma ? "a" : "n", tono = p.getString(k + "tono", ""), vib = p.getString(k + "vib", "");
+    String id = idCanal(c, alarma);
+    try {
+      Object nm = c.getSystemService(Context.NOTIFICATION_SERVICE);
+      Class<?> x = Class.forName("android.app.NotificationChannel");
+      Object ch = x.getConstructor(String.class, CharSequence.class, int.class).newInstance(id, d.t(alarma ? 38 : 37), 4);
+      Uri u = tono.isEmpty() ? porDefecto(alarma) : tono.equals("no") ? null : Uri.parse(tono);
+      if (alarma && tono.isEmpty() && u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+      x.getMethod("setSound", Uri.class, AudioAttributes.class).invoke(ch, u, new AudioAttributes.Builder().setUsage(alarma ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+      if (!vib.equals("no") && (alarma || !vib.isEmpty())) x.getMethod("setVibrationPattern", long[].class).invoke(ch, patron(vib, alarma));
+      x.getMethod("enableVibration", boolean.class).invoke(ch, !vib.equals("no"));
+      NotificationManager.class.getMethod("createNotificationChannel", x).invoke(nm, ch);
+      for (Object o : (List<?>) NotificationManager.class.getMethod("getNotificationChannels").invoke(nm)) {
+        String otro = (String) x.getMethod("getId").invoke(o);
+        if (otro.startsWith(base(alarma)) && !otro.equals(id)) NotificationManager.class.getMethod("deleteNotificationChannel", String.class).invoke(nm, otro);
       }
-      k.getMethod("enableVibration", boolean.class).invoke(ch, true);
-      NotificationManager.class.getMethod("createNotificationChannel", k).invoke(c.getSystemService(Context.NOTIFICATION_SERVICE), ch);
     } catch (Exception e) { /* se usa el canal por defecto */ }
+    return id;
   }
 
   static boolean permitidos(Context c) {
