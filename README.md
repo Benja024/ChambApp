@@ -2,7 +2,7 @@
 
 App para Android que anota tus días trabajados y calcula cuánto debes recibir.
 
-**[Descargar ChambApp.apk](../../raw/main/ChambApp.apk)** (versión 2.2, Android 8 o superior)
+**[Descargar ChambApp.apk](../../raw/main/ChambApp.apk)** (versión 2.3, Android 8 o superior)
 
 <img src="capturas/dia.png" width="240" alt="Vista del día"> <img src="capturas/semana.png" width="240" alt="Vista de la semana"> <img src="capturas/lugares.png" width="240" alt="Lista de lugares y personas con liquid glass">
 
@@ -13,7 +13,7 @@ App para Android que anota tus días trabajados y calcula cuánto debes recibir.
 - Muestra cuánto debes recibir por semana, mes y año.
 - Deja elegir qué día empiezan tu semana y tu mes de pago, y marcarlos como pagados o pendientes.
 - Permite marcar un día como pagado aparte, para no sumarlo a la semana.
-- Separa varios lugares de trabajo, cada uno con su pago, su horario y sus personas.
+- Separa varios lugares de trabajo, cada uno con su pago, su horario y sus personas. Se pueden ordenar y mover arrastrando.
 - Permite anotar también a otras personas.
 - Guarda notas con fotos por día, semana, mes y año.
 - Tiene 24 temas, colores y letra a elección.
@@ -34,7 +34,7 @@ Seis widgets para la pantalla de inicio: este mes, esta semana, marcar asistenci
 
 Play Protect puede avisar que no conoce la app, porque no está en Play Store.
 
-SHA-256 del APK: `0ea8a5d57864a321542a04bc81ba6f0e964de8ec3f85b374410e183dc6ee71ee`
+SHA-256 del APK: `4a279d8ff7e4c72cd0989ee5bbb308d16fa7cba77b9ae332a0095026266d3c83`
 
 ## Tus datos
 
