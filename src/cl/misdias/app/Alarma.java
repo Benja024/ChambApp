@@ -24,6 +24,7 @@ public class Alarma extends Activity {
     web.setBackgroundColor(Color.BLACK);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setAllowFileAccess(false);
+    web.getSettings().setBlockNetworkLoads(true);
     web.getSettings().setTextZoom(100);
     web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     web.addJavascriptInterface(new Puente(), "Alarma");

@@ -189,10 +189,13 @@ form [type=submit]{background:var(--blue);color:var(--on)}
   <button type="button" class="op" data-aj="cfg"><b>Pago, semana y mes</b><span class="mut">Cuánto ganas, tu horario y cuándo empiezan tu semana y tu mes</span></button>
   <button type="button" class="op" data-aj="tema"><b>Temas, letra y efectos</b><span class="mut">Colores, tipo de letra, blur y liquid glass</span></button>
   <button type="button" class="op" data-aj="rec" id="ajRec"><b>Recordatorios</b><span class="mut">Alarmas y avisos para marcar entrada, salida y pagos</span></button>
+  <button type="button" class="op" data-aj="nube" id="ajNub"><b>Cuenta de Google</b><span class="mut">Usa tus mismos datos en varios celulares</span></button>
   <button type="button" class="op" data-aj="data"><b>Copia de mis datos</b><span class="mut">Guarda un respaldo o pasa tus días a otro lugar</span></button>
   <div class="idi" role="group" aria-labelledby="idT"><b id="idT">Idioma</b><div id="idiomas"><button type="button" data-l="es" lang="es">Español</button><button type="button" data-l="en" lang="en">English</button><button type="button" data-l="pt" lang="pt">Português</button><button type="button" data-l="fr" lang="fr">Français</button></div></div>
   <button type="button" id="ajX">Cerrar</button>
 </form></dialog>
+<dialog id="nubDlg" aria-labelledby="nuT"><h2 id="nuT">Cuenta de Google</h2>
+<form id="nubF"><p class="mut">Entra con la misma cuenta en cada celular y lo que anotes en uno aparecerá en los demás. Se guarda en tu propio Google Drive.</p><p class="mut">Las fotos, los recordatorios, el tema y el idioma quedan aparte en cada celular.</p><p id="nuC" style="font-weight:700;overflow-wrap:anywhere"></p><p id="nuE" role="status" style="overflow-wrap:anywhere;user-select:text"></p><div class="two" id="nuL"><button type="button" data-nu="cuenta">Los de mi cuenta</button><button type="button" data-nu="celular">Los de este celular</button></div><button type="submit" id="nuB"></button><button type="button" id="nuQ">Dejar de sincronizar aquí</button><button type="button" id="nuX">Cerrar</button></form></dialog>
 <dialog id="dataDlg" aria-labelledby="xT"><h2 id="xT">Copia de mis datos</h2>
 <form id="dataF" novalidate>
   <p class="mut" id="xFt"></p>
@@ -305,8 +308,9 @@ input[type=range]{border:0!important;padding:0!important;min-height:36px!importa
 <script>
 // Guarda todo en la memoria del celular (ver Main.java)
 if(window.Disco){let S=null,cb;const go=()=>cb({metadata:{fromCache:false},docs:Object.entries(S).map(([id,v])=>({id,data:()=>v}))});
-const save=N=>{if(!Disco.guardar(JSON.stringify(N)))throw Error('disco');S=N;go()};
-const col={doc:id=>({set:async v=>save({...S,[id]:v}),delete:async()=>{const N={...S};delete N[id];save(N)}}),onSnapshot:f=>{cb=f;go()}};
+// Se guarda solo el dato que cambió: otro celular pudo cambiar los demás entre medio
+const save=(id,v,N)=>{if(!(Disco.cambiar?Disco.cambiar(id,v===null?null:JSON.stringify(v)):Disco.guardar(JSON.stringify(N))))throw Error('disco');S=N;go()};
+const col={doc:id=>({set:async v=>save(id,v,{...S,[id]:v}),delete:async()=>{const N={...S};delete N[id];save(id,null,N)}}),onSnapshot:f=>{cb=f;go()}};
 window.recargar=()=>{if(!cb)return;try{const N=JSON.parse(Disco.leer()||'{}');if(JSON.stringify(N)!==JSON.stringify(S)){S=N;go()}}catch{}};
 window.claude={use:async n=>{if(n==='user')return{id:async()=>'yo'};S=JSON.parse(Disco.leer()||'{}');return{collection:()=>col}}}}
 </script>
@@ -593,6 +597,24 @@ Ese tono no se puede usar. Elige otro.|That sound can't be used. Choose another.
 Tu celular no tiene un selector de tonos|Your phone has no sound picker|Seu celular não tem um seletor de toques|Votre téléphone n'a pas de sélecteur de sonneries
 No avisar si la semana ya está pagada|Don't alert me if the week is already paid|Não avisar se a semana já estiver paga|Ne pas m'avertir si la semaine est déjà payée
 Al marcarla como pagada, se callan los avisos de entrada y salida que queden. Vuelven con la semana siguiente.|When you mark it as paid, the remaining check-in and check-out alerts go quiet. They return with the next week.|Ao marcá-la como paga, os avisos restantes de entrada e saída param. Voltam na semana seguinte.|Quand vous la marquez payée, les alertes d'arrivée et de départ restantes s'arrêtent. Elles reprennent la semaine suivante.
+Cuenta de Google|Google account|Conta do Google|Compte Google
+Usa tus mismos datos en varios celulares|Use the same data on several phones|Use os mesmos dados em vários celulares|Utilisez les mêmes données sur plusieurs téléphones
+Entra con la misma cuenta en cada celular y lo que anotes en uno aparecerá en los demás. Se guarda en tu propio Google Drive.|Sign in with the same account on each phone and what you log on one will appear on the others. It's stored in your own Google Drive.|Entre com a mesma conta em cada celular e o que você anotar em um aparecerá nos outros. Fica salvo no seu próprio Google Drive.|Connectez-vous avec le même compte sur chaque téléphone : ce que vous notez sur l'un apparaîtra sur les autres. Tout est enregistré dans votre propre Google Drive.
+Las fotos, los recordatorios, el tema y el idioma quedan aparte en cada celular.|Photos, reminders, theme and language stay separate on each phone.|Fotos, lembretes, tema e idioma ficam separados em cada celular.|Les photos, les rappels, le thème et la langue restent propres à chaque téléphone.
+Entrar con Google|Sign in with Google|Entrar com o Google|Se connecter avec Google
+Sincronizar ahora|Sync now|Sincronizar agora|Synchroniser maintenant
+Dejar de sincronizar aquí|Stop syncing here|Parar de sincronizar aqui|Ne plus synchroniser ici
+Este celular ya no se sincroniza. Tus datos siguen aquí.|This phone no longer syncs. Your data is still here.|Este celular não sincroniza mais. Seus dados continuam aqui.|Ce téléphone n'est plus synchronisé. Vos données sont toujours ici.
+Sincronizando…|Syncing…|Sincronizando…|Synchronisation…
+Al día. Última vez: {0}|Up to date. Last time: {0}|Em dia. Última vez: {0}|À jour. Dernière fois : {0}
+Sin conexión. Tus cambios se subirán cuando vuelva internet.|No connection. Your changes will upload when the internet is back.|Sem conexão. Suas alterações serão enviadas quando a internet voltar.|Pas de connexion. Vos changements seront envoyés au retour d'internet.
+Google necesita que confirmes el permiso otra vez.|Google needs you to confirm the permission again.|O Google precisa que você confirme a permissão de novo.|Google vous demande de confirmer à nouveau l'autorisation.
+Esta cuenta se usó con una versión más nueva de Jornal. Actualiza la app.|This account was used with a newer version of Jornal. Update the app.|Esta conta foi usada com uma versão mais nova do Jornal. Atualize o app.|Ce compte a été utilisé avec une version plus récente de Jornal. Mettez l'app à jour.
+No se pudo sincronizar.|Couldn't sync.|Não foi possível sincronizar.|La synchronisation a échoué.
+Este celular y tu cuenta tienen {0} datos distintos. ¿Cuáles quieres conservar? Lo que esté en un solo lado no se pierde.|This phone and your account have {0} items that differ. Which do you want to keep? Anything found on only one side is not lost.|Este celular e sua conta têm {0} dados diferentes. Quais você quer manter? O que estiver só em um lado não se perde.|Ce téléphone et votre compte ont {0} données différentes. Lesquelles garder ? Ce qui n'existe que d'un côté n'est pas perdu.
+Los de mi cuenta|My account's|Os da minha conta|Celles du compte
+Los de este celular|This phone's|Os deste celular|Celles du téléphone
+Este celular no tiene cuentas de Google|This phone has no Google accounts|Este celular não tem contas do Google|Ce téléphone n'a pas de compte Google
 Elige al menos un día.|Choose at least one day.|Escolha pelo menos um dia.|Choisissez au moins un jour.
 Falta la hora del aviso.|The alert time is missing.|Falta a hora do aviso.|Il manque l'heure de l'alerte.
 Recordatorios guardados|Reminders saved|Lembretes salvos|Rappels enregistrés
@@ -1051,7 +1073,7 @@ try{idioma(window.Disco?'es':localStorage.idioma)}catch{idioma('es')}
 $('ajBtn').onclick=openAj;$('ajX').onclick=()=>$('ajDlg').close();
 $('ajF').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
   if(d.l){idioma(d.l);write('idioma',{l:d.l});render()}
-  else if(d.aj){$('ajDlg').close();d.aj==='tema'?openTema():d.aj==='cfg'?openCfg():d.aj==='rec'?openRec():openData()}};
+  else if(d.aj){$('ajDlg').close();d.aj==='tema'?openTema():d.aj==='cfg'?openCfg():d.aj==='rec'?openRec():d.aj==='nube'?openNub():openData()}};
 
 /* Recordatorios: aquí se eligen; los programa y muestra Android (ver Avisos.java) */
 let recDias=[];const AV=['en','ea','sn','sa'];
@@ -1072,6 +1094,17 @@ function openRec(v,dd){
 window.tonos=()=>{const o=JSON.parse(Disco.sonidos());for(const[n,k]of[[1,'n'],[2,'a']]){const t=o[k+'t'],x=t===''?L('Normal'):t==='no'?L('Sin sonido'):t.slice(1)||L('Tono elegido');$('aS'+n).textContent=x;$('aS'+n).setAttribute('aria-label',L(n===1?'Tono de la notificación':'Tono de la alarma')+': '+x);$('aV'+n).value=o[k+'v']}sincro()};
 for(const n of[1,2]){$('aS'+n).onclick=()=>Disco.elegirTono(n===2,L(n===1?'Tono de la notificación':'Tono de la alarma'));$('aV'+n).oninput=e=>Disco.vibracion(n===2,e.target.value)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('recDlg').open)tonos()});
+let nuYa=false;
+window.nube=()=>{const e=JSON.parse(Disco.estadoGoogle()),d=new Date(e.hora),hoy=d.toDateString()===new Date().toDateString(),sin=!e.cuenta,ch=e.error==='choque'&&!e.andando;
+  if(!e.andando)nuYa=false;const and=e.andando&&(nuYa||!e.hora);
+  $('nuC').textContent=e.cuenta;$('nuC').hidden=sin;$('nuL').hidden=sin||!ch;$('nuQ').hidden=sin;$('nuB').hidden=!sin&&ch;$('nuB').disabled=and;$('nuB').textContent=L(sin||e.error==='permiso'?'Entrar con Google':'Sincronizar ahora');
+  $('nuE').textContent=and?L('Sincronizando…'):sin?e.error?L('No se pudo sincronizar.')+' '+e.detalle:'':ch?L('Este celular y tu cuenta tienen {0} datos distintos. ¿Cuáles quieres conservar? Lo que esté en un solo lado no se pierde.',e.n):e.error==='red'?L('Sin conexión. Tus cambios se subirán cuando vuelva internet.'):e.error==='permiso'?L('Google necesita que confirmes el permiso otra vez.'):e.error==='version'?L('Esta cuenta se usó con una versión más nueva de Jornal. Actualiza la app.'):e.error?L('No se pudo sincronizar.')+' '+e.detalle:e.hora?L('Al día. Última vez: {0}',(hoy?'':d.toLocaleDateString(LOC[lang],{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString(LOC[lang],{hour:'2-digit',minute:'2-digit'})):'';
+  $('nuE').hidden=!$('nuE').textContent};
+function openNub(){nube();$('nubDlg').showModal()}
+$('ajNub').hidden=!window.Disco?.entrarGoogle;
+$('nubF').onsubmit=e=>{e.preventDefault();nuYa=true;$('nuB').disabled=true;Disco.entrarGoogle()};
+$('nuL').onclick=e=>{const b=e.target.closest('[data-nu]');if(b){nuYa=true;$('nuL').hidden=true;$('nuE').textContent=L('Sincronizando…');Disco.elegirNube(b.dataset.nu)}};
+$('nuX').onclick=()=>$('nubDlg').close();$('nuQ').onclick=()=>{Disco.salirGoogle();$('nubDlg').close();toast(L('Este celular ya no se sincroniza. Tus datos siguen aquí.'))};
 $('aPaB').onclick=()=>Disco.ajustesPantalla();
 $('ajRec').hidden=!window.Disco?.pedirAvisos;
 $('recF').oninput=recUI;
@@ -1157,7 +1190,7 @@ $('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.tar
 let seen=today();
 document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==seen){if(cur===seen)cur=t;seen=t;render()}});
 const vals=F=>Object.fromEntries([...F.elements].filter(e=>e.id&&e.type!=='file'&&e.type!=='submit'&&e.type!=='button').map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
-let back=null;const opened=()=>['op','ex','foto','cf','day','cfg','note','data','rec','tema','aj'].find(k=>$(k+'Dlg').open)||'';
+let back=null;const opened=()=>['op','ex','foto','cf','day','cfg','note','data','rec','nub','tema','aj'].find(k=>$(k+'Dlg').open)||'';
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{const o=opened();return{view,cur,edit,pid,noteK,nf,draft,dlg:o,v:o&&$(o+'F')?vals($(o+'F')):null}});
 const start=d=>{if(d?.view){view=d.view;cur=d.cur;pid=d.pid||'yo';if(ready)pick();if(d.dlg)back=d}render();if(ready)restore()};

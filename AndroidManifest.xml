@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cl.misdias.app" android:versionCode="20" android:versionName="2.9">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cl.misdias.app" android:versionCode="23" android:versionName="3.0">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
   <application android:label="Jornal" android:icon="@mipmap/ic" android:theme="@style/App" android:allowBackup="true">
@@ -36,6 +38,7 @@
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mes"/>
     </receiver>
     <activity android:name=".Alarma" android:exported="false" android:theme="@style/Alarma" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"/>
+    <service android:name=".Tarea" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
     <receiver android:name=".Avisos" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>

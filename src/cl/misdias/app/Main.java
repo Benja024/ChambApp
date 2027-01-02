@@ -14,7 +14,7 @@ import java.util.*;
 import org.json.*;
 
 public class Main extends Activity {
-  private static final int GUARDAR = 1, ABRIR = 2, FOTOS = 3, TONO = 4, TONO_ALARMA = 5;
+  private static final int GUARDAR = 1, ABRIR = 2, FOTOS = 3, TONO = 4, TONO_ALARMA = 5, CUENTA = 6;
   private WebView web;
   /** La pantalla abierta, para avisarle cuando un widget o recordatorio cambia los datos. */
   private static Main viva;
@@ -29,6 +29,8 @@ public class Main extends Activity {
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setAllowFileAccess(false);
     web.getSettings().setTextZoom(100);
+    // La página vive en el celular y nunca carga nada de internet; solo Nube.java se conecta
+    web.getSettings().setBlockNetworkLoads(true);
     web.setBackgroundColor(0);
     SharedPreferences p = getSharedPreferences("Main", MODE_PRIVATE);
     if (p.contains("barra")) pintar(p.getInt("barra", 0), p.getInt("fondo", 0), p.getBoolean("clara", false));
@@ -56,7 +58,17 @@ public class Main extends Activity {
   }
 
   // El widget pudo anotar algo mientras la app estaba en segundo plano
-  @Override protected void onResume() { super.onResume(); web.evaluateJavascript("window.recargar&&recargar()", null); }
+  @Override protected void onResume() { super.onResume(); web.evaluateJavascript("window.recargar&&recargar()", null); reloj.removeCallbacks(mirar); mirar.run(); }
+  @Override protected void onPause() { super.onPause(); reloj.removeCallbacks(mirar); }
+
+  // Con la app abierta se revisa la cuenta cada minuto, por si otro celular anotó algo
+  private final android.os.Handler reloj = new android.os.Handler();
+  private final Runnable mirar = new Runnable() {
+    @Override public void run() {
+      if (!Nube.cuenta(Main.this).isEmpty()) Nube.sincronizar(Main.this, null, null);
+      reloj.postDelayed(this, 60000);
+    }
+  };
 
   @Override protected void onDestroy() { if (viva == this) viva = null; web.destroy(); super.onDestroy(); }
 
@@ -77,6 +89,12 @@ public class Main extends Activity {
 
   @Override protected void onActivityResult(final int q, int r, Intent i) {
     if (q == FOTOS) { entregar(r == RESULT_OK ? i : null); return; }
+    if (q == CUENTA) {
+      String n = r == RESULT_OK && i != null ? i.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME) : null;
+      if (n != null) Nube.entrar(this, n);
+      nube();
+      return;
+    }
     if (q == TONO || q == TONO_ALARMA) {
       if (r != RESULT_OK || i == null) return;
       Uri t = i.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
@@ -104,6 +122,12 @@ public class Main extends Activity {
         runOnUiThread(new Runnable() { @Override public void run() { if (!isDestroyed()) js(ff, tt); } });
       }
     }.start();
+  }
+
+  /** Le dice a la página que cambió el estado de la sincronización. */
+  static void nube() {
+    final Main m = viva;
+    if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (!m.isDestroyed()) m.web.evaluateJavascript("window.nube&&nube()", null); } });
   }
 
   /** Devuelve a la página las fotos elegidas (o nada, si se canceló). */
@@ -136,8 +160,28 @@ public class Main extends Activity {
       return ok;
     }
 
+    /** Cambia un solo dato; valor null lo borra. */
+    @JavascriptInterface public boolean cambiar(String clave, String valor) {
+      boolean ok = Archivo.cambiar(Main.this, clave, valor);
+      if (ok) { Widget.refrescar(Main.this); Avisos.programar(Main.this); }
+      return ok;
+    }
+
     @JavascriptInterface public boolean puedeAvisar() { return Avisos.permitidos(Main.this); }
     @JavascriptInterface public void probarAviso(final boolean alarma) { runOnUiThread(new Runnable() { @Override public void run() { Avisos.probar(Main.this, alarma); } }); }
+    @JavascriptInterface public String estadoGoogle() { return Nube.estado(Main.this); }
+    @JavascriptInterface public void salirGoogle() { Nube.salir(Main.this); }
+    @JavascriptInterface public void elegirNube(String cual) { Nube.sincronizar(Main.this, cual.equals("celular") ? "celular" : "cuenta", null); }
+    @JavascriptInterface public void entrarGoogle() {
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          String c = Nube.cuenta(Main.this);
+          if (!c.isEmpty()) { Nube.entrar(Main.this, c); return; }
+          try { startActivityForResult(Nube.elegir(), CUENTA); }
+          catch (ActivityNotFoundException e) { js("aviso", "Este celular no tiene cuentas de Google"); nube(); }
+        }
+      });
+    }
     /** nt y at: nombre del tono ("" normal, "no" sin sonido); nv y av: vibración. */
     @JavascriptInterface public String sonidos() {
       JSONObject o = new JSONObject();
