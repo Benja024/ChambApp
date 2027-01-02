@@ -1,8 +1,8 @@
-# ChambApp
+# Jornal
 
-App para Android que anota tus días trabajados y calcula cuánto debes recibir.
+App para Android que anota tus días trabajados y calcula cuánto debes recibir. Antes se llamaba ChambApp.
 
-**[Descargar ChambApp.apk](../../raw/main/ChambApp.apk)** (versión 2.5, Android 8 o superior)
+**[Descargar Jornal.apk](../../raw/main/Jornal.apk)** (versión 2.6, Android 8 o superior)
 
 <img src="capturas/dia.png" width="240" alt="Vista del día"> <img src="capturas/semana.png" width="240" alt="Vista de la semana"> <img src="capturas/lugares.png" width="240" alt="Lista de lugares y personas con liquid glass">
 
@@ -31,11 +31,13 @@ Seis widgets para la pantalla de inicio: este mes, esta semana, marcar asistenci
 
 1. Descarga el APK en tu celular y ábrelo.
 2. Permite instalar apps de esa fuente si Android lo pide.
-3. Para actualizar, instala la versión nueva encima, sin desinstalar la anterior.
+3. Para actualizar, instala la versión nueva encima, sin desinstalar la anterior. Si tienes ChambApp, Jornal la reemplaza y conserva tus datos.
 
 Play Protect puede avisar que no conoce la app, porque no está en Play Store.
 
-SHA-256 del APK: `fbe89d5e63e5371a1cf3f0fd8dd397a120fc1b11f602c7bf7489c3db0caa8d9e`
+SHA-256 del APK: `c7c82179601c1f798c8ea0153d38fe3d472350206023118142cd433d2bc4371f`
+
+`ChambApp.apk` es una copia del mismo archivo, para que los enlaces antiguos sigan funcionando.
 
 ## Tus datos
 

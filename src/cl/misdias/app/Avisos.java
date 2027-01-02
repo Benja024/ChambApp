@@ -116,7 +116,7 @@ public class Avisos extends BroadcastReceiver {
   }
 
   static void probar(Context c, boolean alarma) {
-    try { Datos d = new Datos(Archivo.leer(c)); lanzar(c, 9, armar(c, d, alarma, "ChambApp", d.t(39)), alarma); } catch (Exception e) { /* nada */ }
+    try { Datos d = new Datos(Archivo.leer(c)); lanzar(c, 9, armar(c, d, alarma, "Jornal", d.t(39)), alarma); } catch (Exception e) { /* nada */ }
   }
 
   private static void quitar(Context c, int n) { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(n); }

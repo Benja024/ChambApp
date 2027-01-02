@@ -171,7 +171,7 @@ public class Main extends Activity {
     @JavascriptInterface public void copiar(final String t) {
       runOnUiThread(new Runnable() {
         @Override public void run() {
-          ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ChambApp", t));
+          ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Jornal", t));
         }
       });
     }
