@@ -44,7 +44,9 @@ header{position:relative;z-index:6}.top{position:relative}#sel{position:relative
 #velo{position:fixed;inset:0;z-index:20;background:#0003;border-radius:0!important;padding:0;box-shadow:none!important}
 #lista{position:absolute;z-index:21;inset:calc(100% + 8px) 0 auto;border-radius:18px;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 16px 44px #0006;padding:4px 14px 14px;max-height:66vh;overflow-y:auto;overscroll-behavior:contain}
 #lista button{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);box-shadow:none}
-#lista section{padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+#lista section{margin-top:14px;border-radius:16px;overflow:clip;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);padding-bottom:6px}#lista section.arr{overflow:visible}
+#lista section>.fila:first-child{background:color-mix(in srgb,var(--blue) 20%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 13%,transparent);padding:4px 10px 4px 14px;min-height:52px;margin-bottom:6px}#lista section>.fila:first-child h2{font-size:19px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:9px}#lista section>.fila:first-child h2 svg{flex:none}#lista .asa+h2 svg{display:none}#lista section>.fila:first-child:has(.asa){padding-right:10px}#lista section>.fila:first-child .asa+h2{font-size:18px}
+#lista section>.fila:not(:first-child),#lista section>.conf{margin-inline:10px}#lista section>.fila:not(:first-child) .n{font-weight:500}#lista section>.mas{margin:2px 10px 0}#lista .pie{margin-top:12px}
 .lis{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-weight:400}.lis span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lis::after{content:"";flex:none;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;rotate:45deg;margin:-4px 4px 0 0}
 #opDlg{margin:0;padding:8px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 18px 50px #0006;max-height:46dvh;max-width:none;overscroll-behavior:contain}#opDlg::backdrop{background:#0002!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #opT{padding:6px 10px;font-size:14px;color:var(--mut)}#opL button{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;text-align:left;font-weight:400;padding:8px 12px}#opL [aria-selected=true]{background:var(--blue);color:var(--on);font-weight:600}
@@ -87,6 +89,7 @@ details.det{border-top:1px solid var(--line);margin-top:10px}details.det summary
 .ths{display:flex;flex-wrap:wrap;gap:8px}.ths:not(:empty){margin-top:10px}.th{position:relative;width:76px;height:76px}.th>button:first-child{width:100%;height:100%;padding:0;overflow:hidden;font-size:13px;line-height:1.2}.th img{width:100%;height:100%;object-fit:cover;display:block}.th .x{position:absolute;top:-8px;right:-8px;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);line-height:1}
 .cal .p{background:var(--ok);color:var(--bg)}
 .step{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:10px;text-align:center}
+.step .num,.step .num:active{font-size:16px!important;min-height:52px;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0}.step .num b svg{margin-left:7px;vertical-align:-1px;color:var(--mut)}#exDlg{width:min(340px,calc(100% - 32px));text-align:center}.par{display:grid;grid-template-columns:1fr 1fr;gap:14px}.par label{justify-items:center;gap:8px}.par input{text-align:center;font-size:30px!important;font-weight:800!important;min-height:64px!important}.par div{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.par div button{font-size:22px;padding:0}
 .step button{font-size:24px;padding:0;min-height:52px}.step button:disabled{opacity:.4;cursor:default}.step b{display:block;font-size:20px;font-weight:800}
 .sum.dos{grid-template-columns:1fr 1fr}.sum.dos div:last-child{text-align:right}.box{border-top:1px solid var(--line);padding-block:14px 4px;margin-top:10px}.box p{overflow-wrap:anywhere;white-space:pre-wrap}.box>.q{margin-top:4px}
 .per{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding-block:10px}.per b{overflow-wrap:anywhere}.per .n{background:none;padding:0;text-align:left;font-weight:400}.per .n span{display:block}
@@ -112,7 +115,7 @@ form [type=submit]{background:var(--blue);color:var(--on)}
   <label>Asistencia<select id="dSt"><option value="t">Trabajé</option><option value="f">Falté</option><option value="l">Día libre</option></select></label>
   <div id="dW" style="display:grid;gap:14px">
     <div class="two"><label>Entrada<input type="time" id="dIn"></label><label>Salida<input type="time" id="dOut"></label></div>
-    <div class="step"><button type="button" id="dLess" aria-label="Quitar 30 minutos extra">−</button><div><b id="dEx">0 min</b><span class="mut">horas extra después de la salida</span></div><button type="button" id="dMore" aria-label="Sumar 30 minutos extra">+</button></div>
+    <div class="step"><button type="button" id="dLess" aria-label="Quitar 30 minutos extra">−</button><button type="button" class="num" id="dExB" aria-label="Escribir horas extra"><b><span id="dEx">0 min</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z"/></svg></b><span class="mut">horas extra después de la salida</span></button><button type="button" id="dMore" aria-label="Sumar 30 minutos extra">+</button></div>
     <label>Colación sin pago (minutos)<input id="dBr" inputmode="numeric"></label>
     <details><summary>Cambiar valores solo de este día</summary><div class="two"><label><span id="dPayL">Pago del día</span><input id="dPay" inputmode="numeric"></label><label>Valor hora extra<input id="dXr" inputmode="numeric"></label></div></details>
     <p id="dPrev" class="mut" aria-live="polite"></p>
@@ -142,6 +145,12 @@ form [type=submit]{background:var(--blue);color:var(--on)}
 <dialog id="cfDlg" aria-labelledby="cfQ"><h2 id="cfQ"></h2><p id="cfS" class="mut"></p>
 <form id="cfF"><div class="two"><button type="button" id="cfNo">Cancelar</button><button type="submit" id="cfSi">Confirmar</button></div></form></dialog>
 <dialog id="opDlg" aria-labelledby="opT"><p id="opT"></p><div id="opL" role="listbox"></div></dialog>
+<dialog id="exDlg" aria-labelledby="exT"><h2 id="exT">Horas extra</h2>
+<form id="exF" novalidate><div class="par">
+  <label>Horas<input id="exH" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>Minutos<input id="exM" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+  <div><button type="button" data-h="-1" aria-label="Quitar una hora">−</button><button type="button" data-h="1" aria-label="Sumar una hora">+</button></div><div><button type="button" data-m="-1" aria-label="Quitar un minuto">−</button><button type="button" data-m="1" aria-label="Sumar un minuto">+</button></div></div>
+  <p id="exP" class="mut" aria-live="polite"></p>
+  <div class="two"><button type="button" id="exC">Cancelar</button><button type="submit">Guardar</button></div></form></dialog>
 <dialog id="noteDlg" aria-labelledby="nT"><h2 id="nT"></h2>
 <form id="noteF"><label>Nota<textarea id="nTx" rows="4" maxlength="1000"></textarea></label>
   <div id="nFt" class="ths"></div>
@@ -514,6 +523,16 @@ No hay dónde moverlo todavía.|There is nowhere to move it yet.|Ainda não há 
 Orden cambiado|Order changed|Ordem alterada|Ordre modifié
 {0} ahora está en {1}|{0} is now in {1}|{0} agora está em {1}|{0} est maintenant dans {1}
 Arrastra las líneas para mover, o tócalas para ver opciones.|Drag the lines to move, or tap them for options.|Arraste as linhas para mover, ou toque nelas para ver opções.|Faites glisser les lignes pour déplacer, ou touchez-les pour les options.
+Escribir horas extra|Enter overtime|Escrever horas extras|Saisir les heures sup.
+Horas|Hours|Horas|Heures
+Minutos|Minutes|Minutos|Minutes
+Quitar una hora|Remove one hour|Tirar uma hora|Retirer une heure
+Sumar una hora|Add one hour|Somar uma hora|Ajouter une heure
+Quitar un minuto|Remove one minute|Tirar um minuto|Retirer une minute
+Sumar un minuto|Add one minute|Somar um minuto|Ajouter une minute
+Salida {0} · ganas {1}|End {0} · you earn {1}|Saída {0} · você ganha {1}|Départ {0} · vous gagnez {1}
+Son demasiadas horas para un solo día.|That is too many hours for one day.|São horas demais para um só dia.|C'est trop d'heures pour une seule journée.
+Horas extra guardadas|Overtime saved|Horas extras salvas|Heures sup. enregistrées
 Pagado aparte: {0}|Paid separately: {0}|Pago à parte: {0}|Payé à part : {0}
 Este día no se suma a lo que debes recibir.|This day is not added to what you should receive.|Este dia não entra no que você deve receber.|Ce jour n'est pas ajouté à ce que vous devez recevoir.
 Día borrado|Day deleted|Dia apagado|Jour supprimé
@@ -699,7 +718,7 @@ function render(){
     const ico=(a,k,et,p)=>`<button data-a="${a}" data-s="${esc(k)}" aria-label="${esc(et)}"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${p}"/></svg></button>`;
     const box=(k,n)=>`<span class="nb"><input id="nmIn" maxlength="40" value="${esc(n)}" placeholder="${k[0]==='l'||k==='nl:'?L('Nombre del lugar'):L('Nombre')}" aria-label="${k[0]==='l'||k==='nl:'?L('Nombre del lugar'):L('Nombre')}" autocomplete="off" enterkeyhint="done"></span>`;
     const fila=(k,n,cont)=>borra===k?`<div class="conf"><p>${esc(L(k[0]==='l'?'¿Borrar {0}, sus personas y sus días?':'¿Borrar a {0} y todos sus días?',n))}</p><button data-a="borrar" data-s="${esc(k)}">${L('Borrar')}</button><button data-a="noborrar">${L('No')}</button></div>`:`<div class="fila" data-k="${esc(k)}">${editN===k?box(k,n):(modo?`<button class="asa" data-a="mover" data-s="${esc(k)}" aria-label="${esc(L('Mover {0}',n))}"><svg viewBox="0 0 16 16" width="18" height="18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h10M3 10.5h10"/></svg></button>`:'')+cont+(modo?ico('ed',k,L('Cambiar el nombre de {0}',n),'M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z')+ico('del',k,L('Borrar {0}',n),'M2.5 4h11M6 4V2.5h4V4M4 4l.6 9.5h6.8L12 4M6.6 6.5v4.5M9.4 6.5v4.5'):'')}</div>`;
-    $('who').innerHTML=`<button id="sel" data-a="lista" aria-expanded="${lista}"><span><b>${esc(lugarN(lugarDe(pid)))}</b><i>&nbsp;· ${esc(nm)}</i></span><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>`+(!lista?'':`<button id="velo" data-a="lista" tabindex="-1" aria-label="${L('Cerrar')}"></button><div id="lista">`+(modo?`<p class="mut" style="padding-top:10px">${L('Arrastra las líneas para mover, o tócalas para ver opciones.')}</p>`:'')+lugares().map(l=>`<section data-l="${esc(l.id)}">`+fila('l:'+l.id,l.name,`<h2>${esc(l.name)}</h2>`)+gente(l.id).map(x=>fila('p:'+x.id,x.name,`<button class="n" data-p="${esc(x.id)}" aria-pressed="${x.id===pid}">${esc(x.name)}</button>`)).join('')+(editN==='np:'+l.id?`<div class="fila">${box(editN,'')}</div>`:`<button class="mas" data-a="add" data-s="${esc(l.id)}">${L('+ Persona')}</button>`)+'</section>').join('')+(editN==='nl:'?`<div class="fila mas">${box(editN,'')}</div>`:`<div class="pie"><button class="mas" data-a="addl">${L('+ Lugar de trabajo')}</button><button class="mas" data-a="modo" aria-pressed="${modo}">${modo?L('Listo'):L('Editar lista')}</button></div>`)+'</div>')}
+    $('who').innerHTML=`<button id="sel" data-a="lista" aria-expanded="${lista}"><span><b>${esc(lugarN(lugarDe(pid)))}</b><i>&nbsp;· ${esc(nm)}</i></span><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>`+(!lista?'':`<button id="velo" data-a="lista" tabindex="-1" aria-label="${L('Cerrar')}"></button><div id="lista">`+(modo?`<p class="mut" style="padding-top:10px">${L('Arrastra las líneas para mover, o tócalas para ver opciones.')}</p>`:'')+lugares().map(l=>`<section data-l="${esc(l.id)}">`+fila('l:'+l.id,l.name,`<h2><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h14v9.5H3zM7 7V4.5h6V7M3 11h14"/></svg>${esc(l.name)}</h2>`)+gente(l.id).map(x=>fila('p:'+x.id,x.name,`<button class="n" data-p="${esc(x.id)}" aria-pressed="${x.id===pid}">${esc(x.name)}</button>`)).join('')+(editN==='np:'+l.id?`<div class="fila">${box(editN,'')}</div>`:`<button class="mas" data-a="add" data-s="${esc(l.id)}">${L('+ Persona')}</button>`)+'</section>').join('')+(editN==='nl:'?`<div class="fila mas">${box(editN,'')}</div>`:`<div class="pie"><button class="mas" data-a="addl">${L('+ Lugar de trabajo')}</button><button class="mas" data-a="modo" aria-pressed="${modo}">${modo?L('Listo'):L('Editar lista')}</button></div>`)+'</div>')}
   let h='',a,w,sub='';
   for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   $('map').style.display=view==='dia'||view==='sem'?'':'none';map();
@@ -709,7 +728,7 @@ function render(){
     if(ready&&cfg){
       if(!d)h=cur>t?`<button class="go" data-day="${t}">${L('Ir a hoy')}</button>`:`<button class="go" data-a="ok">${L('Confirmar asistencia')}</button><div class="two"><button data-a="f">${L('Falté')}</button><button data-a="l">${L('Día libre')}</button></div>`;
       else h=(d.st==='t'&&!d.out?(cur===t?`<button class="go" data-a="out">${L('Marcar salida ahora')}</button><div class="two"><button data-a="std">${esc(L('Salí a las {0}',cfg.out))}</button><button data-a="edit">${L('Otra hora')}</button></div>`:`<button class="go" data-a="edit">${L('Anotar hora de salida')}</button>`):'')+
-        (d.st==='t'?`<div class="sum dos" style="padding-top:16px"><div><b>${money(c.base)}</b><span>${L('pago normal')}</span></div><div><b class="ex">${money(c.extra)}</b><span>${L('horas extra')}</span></div></div><div class="step" style="margin-bottom:14px"><button data-a="less" aria-label="${L('Quitar 30 minutos extra')}" ${c.x?'':'disabled'}>−</button><div><b>${c.x?hm(c.x):'0 h'}</b><span class="mut">${L('horas extra después de la salida')}</span></div><button data-a="more" aria-label="${L('Sumar 30 minutos extra')}">+</button></div><div class="two"><button data-a="edit">${L('Editar día')}</button><button class="tog" data-a="pa" aria-pressed="${!!d.pa}">${d.pa?TIK:ARO}${L('Pagado aparte')}</button></div>${d.pa?`<p class="mut" style="margin-top:8px">${L('Este día no se suma a lo que debes recibir.')}</p>`:''}`:`<button data-a="edit" style="width:100%">${L('Editar día')}</button>`)+`<div style="margin-top:8px">${noteBox('dia',d.note,L('Nota del día'))}</div>`;
+        (d.st==='t'?`<div class="sum dos" style="padding-top:16px"><div><b>${money(c.base)}</b><span>${L('pago normal')}</span></div><div><b class="ex">${money(c.extra)}</b><span>${L('horas extra')}</span></div></div><div class="step" style="margin-bottom:14px"><button data-a="less" aria-label="${L('Quitar 30 minutos extra')}" ${c.x?'':'disabled'}>−</button><button class="num" data-a="exmin" aria-label="${L('Escribir horas extra')}: ${c.x?hm(c.x):'0 h'}"><b>${c.x?hm(c.x):'0 h'}<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z"/></svg></b><span class="mut">${L('horas extra después de la salida')}</span></button><button data-a="more" aria-label="${L('Sumar 30 minutos extra')}">+</button></div><div class="two"><button data-a="edit">${L('Editar día')}</button><button class="tog" data-a="pa" aria-pressed="${!!d.pa}">${d.pa?TIK:ARO}${L('Pagado aparte')}</button></div>${d.pa?`<p class="mut" style="margin-top:8px">${L('Este día no se suma a lo que debes recibir.')}</p>`:''}`:`<button data-a="edit" style="width:100%">${L('Editar día')}</button>`)+`<div style="margin-top:8px">${noteBox('dia',d.note,L('Nota del día'))}</div>`;
       const aqui=gente(lugarDe(pid)).map(x=>({...x,v:store[pre(x.id)+cur]}));if(aqui.length>1&&cur<=t)h+=det('todos',L('Todos este día: {0} de {1}',aqui.filter(x=>x.v).length,aqui.length),'',aqui.map(({v,...x})=>`<div class="per"><button class="n" data-p="${esc(x.id)}"><b>${esc(x.name)}</b><span class="mut">${esc(state(cur,v||null))}</span></button>${!v?`<button data-a="pok" data-s="${esc(x.id)}" aria-label="${esc(L('Confirmar asistencia de {0}',x.name))}">${L('Confirmar')}</button>`:v.st==='t'&&!v.out&&cur===t?`<button data-a="pout" data-s="${esc(x.id)}" aria-label="${esc(L('Marcar salida de {0}',x.name))}">${L('Marcar salida')}</button>`:`<b>${v.st==='t'?money(calc(v).tot):'–'}</b>`}</div>`).join(''))}
   }else if(view==='sem'){
     const s0=mon(cur),l=range(s0,add(s0,6));a=sum(l);w=corto(s0,l[6]);sub=L('{0} trabajadas',hm(a.w));
@@ -733,6 +752,17 @@ function render(){
 }
 
 /* Formularios */
+// Horas extra al minuto: se escribe cuánto fue y la app calcula la hora de salida
+let exD=null,exForm=false;
+const exMin=()=>num($('exH').value)*60+num($('exM').value),exCabe=()=>exD.jor+exD.br+exMin()<1440;
+function exUI(){const ok=exCabe(),d={...exD,out:ok?endAt(exD,exMin()):''};$('exP').textContent=ok?L('Salida {0} · ganas {1}',d.out,money(calc(d).tot)):L('Son demasiadas horas para un solo día.');$('exP').className=ok?'mut':'err'}
+const exPon=x=>{$('exH').value=Math.floor(x/60);$('exM').value=x%60;exUI()};
+function openEx(d,form){exD=d;exForm=form;exPon(d.out?Math.round(calc(d).x):0);$('exDlg').showModal();$('exM').focus();$('exM').select()}
+$('exF').oninput=exUI;for(const i of['exH','exM'])$(i).onfocus=e=>e.target.select();
+$('exF').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.h||d?.m)exPon(Math.max(0,exMin()+(+d.h||0)*60+(+d.m||0)))};
+$('exC').onclick=()=>$('exDlg').close();
+$('exF').onsubmit=e=>{e.preventDefault();if(!exCabe())return exUI();const x=exMin(),antes=exD.out?Math.round(calc(exD).x):-1,o=endAt(exD,x);$('exDlg').close();
+  if(x===antes)return;if(exForm){$('dOut').value=o;dayUI()}else put(cur,{...exD,out:o},L('Horas extra guardadas'))};
 // Cada <select> guarda el valor; lo que se ve es un botón que abre una lista con el estilo de la app
 const LISTAS=['dSt','cMode','cXm','cWs','cMs'];let listaDe='',menuF=null;
 const sincro=()=>{for(const i of LISTAS){const s=$(i),b=s.nextElementSibling;b.firstChild.textContent=s.selectedOptions[0]?.textContent||'';b.setAttribute('aria-label',(s.previousSibling.textContent||'').trim()+': '+b.firstChild.textContent)}};
@@ -763,7 +793,7 @@ function openCfg(vals){
   $('cWs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">${f('2026-12-'+(27+i),{weekday:'long'})}</option>`).join('');$('cWs').value=c.ws??1;$('cMs').innerHTML=[...Array(28).keys()].map(i=>`<option>${i+1}</option>`).join('');$('cMs').value=c.ms??1;
   $('cMode').value=c.mode;$('cPay').value=c.pay?money(c.pay):'';$('cIn').value=c.in;$('cOut').value=c.out;$('cBr').value=c.br;$('cXm').value=c.xm;$('cX').value=c.xm==='fix'?money(c.x):c.x;$('cfgT').textContent=esYo(pid)?L('Mi pago y horario'):L('Pago y horario de {0}',nameOf(pid));$('cAll').checked=noPay;$('cAll').parentNode.hidden=!cfg;$('cErr').textContent='';fill(vals);cfgUI();$('cfgDlg').showModal()}
 const fill=v=>{for(const k in v||{}){const e=$(k);if(e)e.type==='checkbox'?e.checked=v[k]:e.value=v[k]}};
-$('dayF').oninput=dayUI;
+$('dayF').oninput=dayUI;$('dExB').onclick=()=>{const d=readDay();if(!d.in)return $('dErr').textContent=L('Falta la hora de entrada.');openEx(d,true)};
 for(const[i,n]of[['dLess',-1],['dMore',1]])$(i).onclick=()=>{const d=readDay();if(!d.in)return $('dErr').textContent=L('Falta la hora de entrada.');$('dOut').value=stepX(d,n);dayUI()};
 function notaFt(){$('nFt').innerHTML=ths(nf,true);$('nAdd').hidden=nf.length>=12}
 function openNote(k,v,l){if(!ready)return;noteK=k;nf=[...(l||fotosDe(k))];$('nErr').textContent='';notaFt();$('nT').textContent=k==='dia'?L('Nota del {0}',f(cur,{day:'numeric',month:'long'})):k.startsWith('n-sem')?L('Nota de la semana del {0}',f(k.slice(6),{day:'numeric',month:'long'})):k.startsWith('n-mes')?L('Nota de {0}',low(f(k.slice(6)+'-01',{month:'long',year:'numeric'}))):L('Nota del año {0}',k.slice(6));$('nTx').value=(k==='dia'?days[cur]?.note:notes[k])||'';fill(v);$('noteDlg').showModal()}
@@ -893,7 +923,7 @@ function lenteDe(w,a,radio){
 let cuadro=0;
 function lente(){cancelAnimationFrame(cuadro);cuadro=requestAnimationFrame(()=>{
   const si=LENTE&&document.documentElement.dataset.fx==='glass';
-  for(const e of document.querySelectorAll('#tabs,#lista,#sel,#cfgBtn,#ajBtn,.nav button,main .go,main .two>button,main .step button,main .seg,main .lst,main .det,main .box,main .sum,main .msg,dialog[open]')){
+  for(const e of document.querySelectorAll('#tabs,#lista,#sel,#cfgBtn,#ajBtn,.nav button,main .go,main .two>button,main .step button:not(.num),main .seg,main .lst,main .det,main .box,main .sum,main .msg,dialog[open]')){
     if(!si||e.parentElement.closest('.msg,.det,.box')){if(e.style.backdropFilter)e.style.backdropFilter='';continue}
     const w=e.offsetWidth,a=e.offsetHeight;if(!w||!a)continue;
     // El listado y la barra tapan texto: necesitan más desenfoque que el resto
@@ -1005,6 +1035,7 @@ const act=(a,b,ok)=>{const s=b.dataset.s;
   if(a==='foto'&&url(s)){$('fImg').className='';$('fImg').src=url(s);$('fotoDlg').showModal()}
   if(a==='mover'&&Date.now()-solto>350)menuMover(s,b);if(a==='modo'){modo=!modo;borra='';render()}if(a==='del'){borra=s;render()}if(a==='noborrar'){borra='';render()}if(a==='borrar')borrar(s);
   if(a==='lista'){lista=!lista;editN=null;modo=false;borra='';render()}if(a==='add')editName('np:'+s);if(a==='addl')editName('nl:');if(a==='ed')editName(s);if(a==='data')openData();if(a==='note')openNote(s);
+  if(a==='exmin')openEx(days[cur],false);
   if(a==='more'||a==='less'){const o=stepX(days[cur],a==='more'?1:-1);put(cur,{...days[cur],out:o},L('Salida: {0}',o))}
   if(a==='pok'){if(!cfgOf(s)){pid=s;pick();render();return openCfg()}put(cur,fresh({},s),L('Asistencia confirmada: {0}',nameOf(s)),s)}
   if(a==='pout'){const d=store[pre(s)+cur],o=ok?.h||now();if(o<=d.in){pid=s;pick();render();return openDay(cur)}put(cur,{...d,out:o},L('Salida de {0}: {1}',nameOf(s),o),s)}
@@ -1023,11 +1054,11 @@ $('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.tar
 let seen=today();
 document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==seen){if(cur===seen)cur=t;seen=t;render()}});
 const vals=F=>Object.fromEntries([...F.elements].filter(e=>e.id&&e.type!=='file'&&e.type!=='submit'&&e.type!=='button').map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
-let back=null;const opened=()=>['op','foto','cf','day','cfg','note','data','tema','aj'].find(k=>$(k+'Dlg').open)||'';
+let back=null;const opened=()=>['op','ex','foto','cf','day','cfg','note','data','tema','aj'].find(k=>$(k+'Dlg').open)||'';
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{const o=opened();return{view,cur,edit,pid,noteK,nf,draft,dlg:o,v:o&&$(o+'F')?vals($(o+'F')):null}});
 const start=d=>{if(d?.view){view=d.view;cur=d.cur;pid=d.pid||'yo';if(ready)pick();if(d.dlg)back=d}render();if(ready)restore()};
-const restore=()=>{if(back){const b=back;back=null;({day:()=>openDay(b.edit,b.v),cfg:()=>openCfg(b.v),op(){},foto(){},cf(){},note:()=>openNote(b.noteK,b.v,b.nf),data:()=>openData(b.v),tema:()=>openTema(b.draft),aj:openAj})[b.dlg]()}};
+const restore=()=>{if(back){const b=back;back=null;({day:()=>openDay(b.edit,b.v),cfg:()=>openCfg(b.v),op(){},ex(){},foto(){},cf(){},note:()=>openNote(b.noteK,b.v,b.nf),data:()=>openData(b.v),tema:()=>openTema(b.draft),aj:openAj})[b.dlg]()}};
 hot?.ready?hot.ready(start):start(hot?.data);
 render();
 (async()=>{
