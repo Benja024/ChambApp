@@ -2,9 +2,9 @@
 
 App para Android que anota tus días trabajados y calcula cuánto debes recibir. Antes se llamaba ChambApp.
 
-**[Descargar Jornal.apk](../../raw/main/Jornal.apk)** (versión 2.6, Android 8 o superior)
+**[Descargar Jornal.apk](../../raw/main/Jornal.apk)** (versión 2.7, Android 8 o superior)
 
-<img src="capturas/dia.png" width="240" alt="Vista del día"> <img src="capturas/semana.png" width="240" alt="Vista de la semana"> <img src="capturas/lugares.png" width="240" alt="Lista de lugares y personas con liquid glass">
+<img src="capturas/dia.png" width="240" alt="Vista del día"> <img src="capturas/semana.png" width="240" alt="Vista de la semana"> <img src="capturas/lugares.png" width="240" alt="Lista de lugares y personas con liquid glass"> <img src="capturas/alarma.png" width="240" alt="Alarma a pantalla completa">
 
 ## Qué hace
 
@@ -12,7 +12,8 @@ App para Android que anota tus días trabajados y calcula cuánto debes recibir.
 - Calcula el pago del día y las horas extra, al minuto.
 - Muestra cuánto debes recibir por semana, mes y año.
 - Deja elegir qué día empiezan tu semana y tu mes de pago, y marcarlos como pagados o pendientes.
-- Avisa, si quieres, con notificaciones o alarmas para marcar la entrada, la salida y los pagos.
+- Avisa, si quieres, para marcar la entrada y la salida: con notificación, con alarma a pantalla completa o con las dos, cada una a su hora.
+- Recuerda marcar los pagos de la semana y del mes.
 - Permite marcar un día como pagado aparte, para no sumarlo a la semana.
 - Separa varios lugares de trabajo, cada uno con su pago, su horario y sus personas. Se pueden ordenar y mover arrastrando.
 - Permite anotar también a otras personas.
@@ -35,7 +36,7 @@ Seis widgets para la pantalla de inicio: este mes, esta semana, marcar asistenci
 
 Play Protect puede avisar que no conoce la app, porque no está en Play Store.
 
-SHA-256 del APK: `c7c82179601c1f798c8ea0153d38fe3d472350206023118142cd433d2bc4371f`
+SHA-256 del APK: `d97587c67ea135266ffd127d689a8b2eba803a920698943b960aecdb959607e2`
 
 `ChambApp.apk` es una copia del mismo archivo, para que los enlaces antiguos sigan funcionando.
 

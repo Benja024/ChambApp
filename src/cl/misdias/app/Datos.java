@@ -47,7 +47,10 @@ final class Datos {
     {"Pendiente", "Pending", "Pendente", "En attente"},
     {"Recordatorios", "Reminders", "Lembretes", "Rappels"},
     {"Alarmas", "Alarms", "Alarmes", "Alarmes"},
-    {"Así se verá tu recordatorio.", "This is how your reminder will look.", "Seu lembrete será assim.", "Votre rappel ressemblera à ceci."}};
+    {"Así se verá tu recordatorio.", "This is how your reminder will look.", "Seu lembrete será assim.", "Votre rappel ressemblera à ceci."},
+    {"Desliza para apagar", "Swipe to turn off", "Deslize para desligar", "Glissez pour arrêter"},
+    {"Anotado", "Logged", "Anotado", "Noté"},
+    {"Apagar", "Turn off", "Desligar", "Arrêter"}};
   private static final Locale[] LOC = {new Locale("es", "CL"), Locale.US, new Locale("pt", "BR"), Locale.FRANCE};
 
   final JSONObject o;
@@ -141,7 +144,17 @@ final class Datos {
   String nombreMes(String d) { String m = new java.text.SimpleDateFormat("LLLL", LOC[l]).format(cal(d).getTime()); return m.substring(0, 1).toUpperCase(LOC[l]) + m.substring(1); }
 
   // ---- Recordatorios (documento "avisos", ver index.html) ----
-  JSONObject avisos() { JSONObject a = o.optJSONObject("avisos"); return a == null ? new JSONObject() : a; }
+  // en/ea: notificación y alarma al entrar; sn/sa: al salir. Cada una con su hora (enh, eah, snh, sah)
+  JSONObject avisos() throws JSONException {
+    JSONObject a = o.optJSONObject("avisos");
+    if (a == null) return new JSONObject();
+    a = new JSONObject(a.toString());
+    // La versión 2.5 guardaba una sola opción por momento: "noti" o "alarma"
+    for (String k : new String[] {"e", "s"}) if (a.has(k) && !a.has(k + "n")) {
+      a.put(k + "n", "noti".equals(a.optString(k))).put(k + "a", "alarma".equals(a.optString(k))).put(k + "nh", a.optString(k + "h")).put(k + "ah", a.optString(k + "h"));
+    }
+    return a;
+  }
 
   /** Próxima vez que toca la hora h, en alguno de los días (0 domingo ... 6 sábado; null: todos). 0 si nunca. */
   static long proxima(Calendar ya, String h, JSONArray dias) {

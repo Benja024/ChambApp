@@ -10,8 +10,9 @@ import org.json.*;
 
 /** Recordatorios: programa los avisos, los muestra y atiende sus botones. Usa los mismos días que los widgets. */
 public class Avisos extends BroadcastReceiver {
-  private static final String P = "cl.misdias.app.aviso.", ENTRADA = P + "ENTRADA", SALIDA = P + "SALIDA", PAGO = P + "PAGO", POSPUESTO = P + "POSPUESTO",
-    B_ENTRADA = P + "B_ENTRADA", B_SALIDA = P + "B_SALIDA", B_POSPONER = P + "B_POSPONER", B_PAGADO = P + "B_PAGADO", B_PENDIENTE = P + "B_PENDIENTE";
+  private static final String P = "cl.misdias.app.aviso.", ENTRADA = P + "ENTRADA", SALIDA = P + "SALIDA", ENTRADA_A = P + "ENTRADA_A", SALIDA_A = P + "SALIDA_A", PAGO = P + "PAGO", POSPUESTO = P + "POSPUESTO";
+  static final String B_CERRAR = P + "B_CERRAR", B_ENTRADA = P + "B_ENTRADA", B_SALIDA = P + "B_SALIDA", B_POSPONER = P + "B_POSPONER", B_PAGADO = P + "B_PAGADO", B_PENDIENTE = P + "B_PENDIENTE";
+  // Números de cada aviso: 1 y 2 notificaciones de entrada y salida, 3 y 4 pagos, 5 y 6 alarmas, 9 prueba
 
   @Override public void onReceive(Context c, Intent i) {
     String a = i.getAction();
@@ -21,13 +22,14 @@ public class Avisos extends BroadcastReceiver {
     Calendar ya = Calendar.getInstance();
     String hoy = Datos.fecha(ya), dia = i.getStringExtra("dia"), clave = i.getStringExtra("clave");
     try {
-      if (a.equals(ENTRADA) || a.equals(SALIDA)) { mostrar(c, new Datos(Archivo.leer(c)), a, hoy); programar(c); }
+      if (a.equals(ENTRADA) || a.equals(SALIDA) || a.equals(ENTRADA_A) || a.equals(SALIDA_A)) { mostrar(c, new Datos(Archivo.leer(c)), a, hoy); programar(c); }
       else if (a.equals(POSPUESTO)) mostrar(c, new Datos(Archivo.leer(c)), i.getStringExtra("tipo"), dia);
       else if (a.equals(PAGO)) { pagos(c, new Datos(Archivo.leer(c)), hoy); programar(c); }
+      else if (a.equals(B_CERRAR)) quitar(c, i.getIntExtra("n", 0));
       else if (a.equals(B_POSPONER)) {
-        quitar(c, i.getIntExtra("n", 0));
-        String tipo = i.getStringExtra("tipo");
-        poner(c, ya.getTimeInMillis() + 600000, pi(c, POSPUESTO, tipo.equals(ENTRADA) ? 13 : 14, dia, null, tipo, 0), true);
+        int n = i.getIntExtra("n", 0);
+        quitar(c, n);
+        if (n != 9) poner(c, ya.getTimeInMillis() + 600000, pi(c, POSPUESTO, 40 + n, dia, null, i.getStringExtra("tipo"), 0), true);
       } else {
         quitar(c, i.getIntExtra("n", 0));
         boolean hecho = false;
@@ -39,7 +41,7 @@ public class Avisos extends BroadcastReceiver {
           else { d.marcarPago(clave, a.equals(B_PAGADO), hoy); hecho = true; }
           if (hecho) Archivo.guardar(c, d.o.toString());
         }
-        if (hecho) { Widget.refrescar(c); Main.recargar(); }
+        if (hecho) { programar(c); Widget.refrescar(c); Main.recargar(); }
       }
     } catch (Exception e) { /* datos ilegibles: no se toca el archivo */ }
   }
@@ -47,25 +49,26 @@ public class Avisos extends BroadcastReceiver {
   // ---- Programar ----
 
   static void programar(Context c) {
-    PendingIntent e = pi(c, ENTRADA, 10, null, null, null, 0), s = pi(c, SALIDA, 11, null, null, null, 0), p = pi(c, PAGO, 12, null, null, null, 0);
+    PendingIntent e = pi(c, ENTRADA, 10, null, null, null, 0), s = pi(c, SALIDA, 11, null, null, null, 0), p = pi(c, PAGO, 12, null, null, null, 0),
+      ea = pi(c, ENTRADA_A, 15, null, null, null, 0), sa = pi(c, SALIDA_A, 16, null, null, null, 0);
     AlarmManager al = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-    al.cancel(e); al.cancel(s); al.cancel(p);
+    for (PendingIntent x : new PendingIntent[] {e, s, p, ea, sa}) al.cancel(x);
     try {
       Datos d = new Datos(Archivo.leer(c));
       JSONObject v = d.avisos();
       Calendar ya = Calendar.getInstance();
       // Si se anotó desde la app o un widget, el aviso que esté a la vista (o sonando) ya no hace falta
       String hoy = Datos.fecha(ya);
-      if (!d.faltaEntrada(hoy)) quitar(c, 1);
-      if (!d.faltaSalida(d.diaSalida(hoy))) quitar(c, 2);
+      if (!d.faltaEntrada(hoy)) { quitar(c, 1); quitar(c, 5); }
+      if (!d.faltaSalida(d.diaSalida(hoy))) { quitar(c, 2); quitar(c, 6); }
       JSONArray dias = v.optJSONArray("d");
-      if (activo(v, "e")) poner(c, Datos.proxima(ya, v.optString("eh"), dias), e, "alarma".equals(v.optString("e")));
-      if (activo(v, "s")) poner(c, Datos.proxima(ya, v.optString("sh"), dias), s, "alarma".equals(v.optString("s")));
+      if (v.optBoolean("en")) poner(c, Datos.proxima(ya, v.optString("enh"), dias), e, false);
+      if (v.optBoolean("sn")) poner(c, Datos.proxima(ya, v.optString("snh"), dias), s, false);
+      if (v.optBoolean("ea")) poner(c, Datos.proxima(ya, v.optString("eah"), dias), ea, true);
+      if (v.optBoolean("sa")) poner(c, Datos.proxima(ya, v.optString("sah"), dias), sa, true);
       if (v.optBoolean("ps") || v.optBoolean("pm")) poner(c, Datos.proxima(ya, v.optString("ph"), null), p, false);
     } catch (Exception x) { /* sin datos no hay nada que programar */ }
   }
-
-  private static boolean activo(JSONObject v, String k) { return "noti".equals(v.optString(k)) || "alarma".equals(v.optString(k)); }
 
   private static void poner(Context c, long t, PendingIntent pi, boolean alarma) {
     if (t == 0) return;
@@ -87,17 +90,19 @@ public class Avisos extends BroadcastReceiver {
   // ---- Mostrar ----
 
   private static void mostrar(Context c, Datos d, String tipo, String dia) throws JSONException {
-    boolean ent = ENTRADA.equals(tipo), alarma = "alarma".equals(d.avisos().optString(ent ? "e" : "s"));
-    if (!activo(d.avisos(), ent ? "e" : "s")) return;
+    boolean ent = ENTRADA.equals(tipo) || ENTRADA_A.equals(tipo), alarma = ENTRADA_A.equals(tipo) || SALIDA_A.equals(tipo);
+    if (!d.avisos().optBoolean((ent ? "e" : "s") + (alarma ? "a" : "n"))) return;
     String f = ent ? dia : d.diaSalida(dia);
     // Si ya lo anotaste, no molesta
     if (ent ? !d.faltaEntrada(f) : !d.faltaSalida(f)) return;
     boolean nada = d.dia(f) == null;
-    int n = ent ? 1 : 2;
+    int n = (ent ? 1 : 2) + (alarma ? 4 : 0);
     Notification.Builder b = armar(c, d, alarma, d.t(ent ? 26 : 28), d.t(ent ? 27 : nada ? 30 : 29));
     if (nada) b.addAction(0, d.t(31), pi(c, B_ENTRADA, 20 + n, f, null, null, n));
     else if (f.equals(dia)) b.addAction(0, d.t(3), pi(c, B_SALIDA, 20 + n, f, null, null, n));
     b.addAction(0, d.t(32), pi(c, B_POSPONER, 30 + n, dia, null, tipo, n));
+    if (alarma) pantalla(c, b, new Intent(c, Alarma.class).putExtra("n", n).putExtra("tipo", tipo).putExtra("dia", dia).putExtra("f", f)
+      .putExtra("accion", nada ? B_ENTRADA : f.equals(dia) ? B_SALIDA : "").putExtra("titulo", d.t(ent ? 26 : 28)).putExtra("texto", d.t(ent ? 27 : nada ? 30 : 29)).putExtra("boton", nada ? d.t(31) : f.equals(dia) ? d.t(3) : ""), n);
     lanzar(c, n, b, alarma);
   }
 
@@ -115,11 +120,37 @@ public class Avisos extends BroadcastReceiver {
     lanzar(c, n, b, false);
   }
 
-  static void probar(Context c, boolean alarma) {
-    try { Datos d = new Datos(Archivo.leer(c)); lanzar(c, 9, armar(c, d, alarma, "Jornal", d.t(39)), alarma); } catch (Exception e) { /* nada */ }
+  /** La alarma se abre sobre la pantalla de bloqueo. Con el celular en uso, Android la muestra como ventana arriba. */
+  private static void pantalla(Context c, Notification.Builder b, Intent i, int n) {
+    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    PendingIntent p = PendingIntent.getActivity(c, 50 + n, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    b.setFullScreenIntent(p, true).setContentIntent(p).setAutoCancel(false).setOngoing(true).setDeleteIntent(pi(c, B_CERRAR, 60 + n, null, null, null, n));
   }
 
-  private static void quitar(Context c, int n) { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(n); }
+  static void probar(Context c, boolean alarma) {
+    try {
+      Datos d = new Datos(Archivo.leer(c));
+      Notification.Builder b = armar(c, d, alarma, "Jornal", d.t(39));
+      if (alarma) {
+        Intent i = new Intent(c, Alarma.class).putExtra("n", 9).putExtra("titulo", d.t(26)).putExtra("texto", d.t(39)).putExtra("accion", B_CERRAR).putExtra("boton", d.t(31));
+        pantalla(c, b, i, 9);
+        b.addAction(0, d.t(42), pi(c, B_CERRAR, 69, null, null, null, 9));
+        c.startActivity(i);
+      }
+      lanzar(c, 9, b, alarma);
+    } catch (Exception e) { /* nada */ }
+  }
+
+  private static void quitar(Context c, int n) { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(n); Alarma.cerrar(n); }
+
+  /** Desde la pantalla de la alarma: hace lo mismo que los botones de la notificación. */
+  static void accionar(Context c, String a, Intent de) {
+    c.sendBroadcast(new Intent(c, Avisos.class).setAction(a).putExtra("n", de.getIntExtra("n", 0)).putExtra("tipo", de.getStringExtra("tipo")).putExtra("dia", de.getStringExtra(a.equals(B_POSPONER) ? "dia" : "f")));
+  }
+
+  static boolean pantallaCompleta(Context c) {
+    try { return (Boolean) NotificationManager.class.getMethod("canUseFullScreenIntent").invoke(c.getSystemService(Context.NOTIFICATION_SERVICE)); } catch (Exception e) { return true; }
+  }
 
   private static Notification.Builder armar(Context c, Datos d, boolean alarma, String titulo, String texto) {
     String canal = alarma ? "alarmas" : "recordatorios";

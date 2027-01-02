@@ -127,7 +127,16 @@ public class Main extends Activity {
     }
 
     @JavascriptInterface public boolean puedeAvisar() { return Avisos.permitidos(Main.this); }
-    @JavascriptInterface public void probarAviso(boolean alarma) { Avisos.probar(Main.this, alarma); }
+    @JavascriptInterface public void probarAviso(final boolean alarma) { runOnUiThread(new Runnable() { @Override public void run() { Avisos.probar(Main.this, alarma); } }); }
+    @JavascriptInterface public boolean pantallaCompleta() { return Avisos.pantallaCompleta(Main.this); }
+    @JavascriptInterface public void ajustesPantalla() {
+      runOnUiThread(new Runnable() {
+        @Override public void run() {
+          try { startActivity(new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + getPackageName()))); }
+          catch (ActivityNotFoundException e) { /* sin esa pantalla */ }
+        }
+      });
+    }
     @JavascriptInterface public void pedirAvisos() {
       runOnUiThread(new Runnable() {
         @Override public void run() {
